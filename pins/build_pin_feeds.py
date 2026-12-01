@@ -49,6 +49,7 @@ for b, its in items.items():
            f'<title>{E(b)}</title>\n<link>{SITE}/</link>\n<description>{E(b)} pins</description>\n<language>en-us</language>\n']
     for when, p, link in its:
         img = p["image"] if p["image"].startswith("http") else f'{SITE}/pins/{p["image"]}'
+        img = E(img)
         out.append(f'<item>\n<title>{E(p["title"])}</title>\n<link>{E(link)}</link>\n<guid isPermaLink="false">{E(link)}</guid>\n'
                    f'<pubDate>{format_datetime(when)}</pubDate>\n<description>{E(p["description"])}</description>\n'
                    f'<enclosure url="{img}" type="image/jpeg" length="0"/>\n<media:content url="{img}" medium="image" type="image/jpeg"/>\n</item>\n')
