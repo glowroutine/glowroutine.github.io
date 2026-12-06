@@ -124,7 +124,7 @@ async function status(url){
 }
 
 async function runAudit(){
-  window._ran = true;
+  window._ran = true; window._hist = null;
   const st = document.getElementById('aStatus'), prog = document.getElementById('prog');
   const out = document.getElementById('out'); out.innerHTML=''; document.getElementById('sum').innerHTML='';
   st.textContent = ' Citesc sitemap-ul...';
@@ -220,33 +220,93 @@ async function runAudit(){
   renderAmazon(amazon);
 }
 
-function renderAmazon(amazon){
+/* Istoric: ce a aplicat robotul (din commit-urile repo-ului, la fel pe orice calculator) */
+async function loadHistory(){
+  try{
+    const r = await fetch(`https://api.github.com/repos/${CFG.repo}/commits?per_page=100`,{cache:'no-store'});
+    if(!r.ok) return [];
+    const out=[];
+    for (const c of await r.json()){
+      const msg = c.commit.message||'', date = c.commit.committer.date;
+      for (const line of msg.split('\n')){
+        const m = line.match(/^REPLACED:\s*(.+?)\s*->\s*([A-Z0-9]{10})\s*$/);
+        if (m) out.push({name:m[1], asin:m[2], t:Date.parse(date)});
+      }
+      if (/^Admin robot: /.test(msg) && !/REPLACED:/.test(msg)){
+        for (const part of msg.split('\n')[0].replace(/^Admin robot: /,'').split('; ')){
+          const m = part.match(/^(.+?)\s*->\s*([A-Z0-9]{10})$/); if (m) out.push({name:m[1], asin:m[2], t:Date.parse(date)});
+        }
+      }
+    }
+    return out;
+  }catch(e){ return []; }
+}
+function getSent(){ const raw = JSON.parse(localStorage.getItem('amzSet_'+host)||'{}'); for (const k in raw) if (typeof raw[k]==='number') raw[k]={t:raw[k]}; return raw; }
+const normN = x => (x||'').toLowerCase().replace(/^(caută|cauta):\s*/,'').replace(/^(s|short|dp):/,'').replace(/[^a-z0-9]+/g,' ').trim();
+function matchHist(k, s, hist){
+  if (s && s.asin) return hist.find(h=>h.asin===s.asin && h.t >= (s.t||0)-120e3) || null;
+  const n = normN(k); if (!n) return null;
+  return hist.find(h=>{ const hn=normN(h.name); return hn && (hn===n || hn.includes(n) || n.includes(hn)) && h.t >= ((s&&s.t)||0)-120e3; }) || null;
+}
+function fmt(t){ return new Date(t).toLocaleString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
+async function renderAmazon(amazon){
+  if (!window._hist) window._hist = await loadHistory();
+  const hist = window._hist;
   const KEY='amzChecked_'+host; const saved = JSON.parse(localStorage.getItem(KEY)||'{}');
   const old = 30*864e5, now=Date.now(); const nok = JSON.parse(localStorage.getItem('amzNok_'+host)||'{}');
-  const sent = JSON.parse(localStorage.getItem('amzSet_'+host)||'{}'); window._amz = amazon;
-  const rank = ([k,v]) => sent[k] ? 5 : (v.kind!=='dp' || nok[k]) ? 0 : (!saved[k]||now-saved[k]>old) ? 1 : 2;
+  const sent = getSent(); window._amz = amazon;
+  
+  // produsele nou puse de robot = verificate de tine chiar atunci
+  for (const h of hist){ const k='dp:'+h.asin; if (amazon.has(k) && (!saved[k] || saved[k] < h.t)) saved[k]=h.t; }
+  localStorage.setItem(KEY, JSON.stringify(saved));
+  const rank = ([k,v]) => sent[k] ? -1 : (v.kind!=='dp' || nok[k]) ? 0 : (!saved[k]||now-saved[k]>old) ? 1 : 2;
   const rows=[...amazon.entries()].sort((a,b)=>(rank(a)-rank(b))||((saved[a[0]]||0)-(saved[b[0]]||0)));
   const fix = rows.filter(r=>rank(r)===0).length, due = rows.filter(r=>rank(r)===1).length;
   const box = k => `<div style="margin-top:6px;display:flex;gap:6px"><input data-k="${esc(k)}" placeholder="lipește aici linkul produsului corect de pe amazon.com" style="flex:1;min-width:0;padding:6px;border:1px solid #ccc;border-radius:6px"><button data-k="${esc(k)}" onclick="saveLink(this)">Salvează</button></div>`;
+  const newLink = s => s && s.asin ? `<div class="hint">link nou: <a href="https://www.amazon.com/dp/${esc(s.asin)}?th=1&psc=1&language=en_US" target="_blank" rel="noopener">amazon.com/dp/${esc(s.asin)}</a></div>` : (s && s.link ? `<div class="hint">link nou: ${esc(s.link.slice(0,80))}</div>` : '');
+  const savedRows = rows.filter(([k])=>sent[k]);
+  // salvate a căror veche intrare nu mai e pe site = deja aplicate (le arătăm sus o vreme, apoi rămân în istoric)
+  const gone = Object.entries(sent).filter(([k,s])=>!amazon.has(k) && now-(s.t||0) < 2*864e5);
   document.getElementById('amzCard').style.display='';
   document.getElementById('amzList').innerHTML =
+    ((savedRows.length||gone.length) ? `<div style="background:#eef7ee;border:1px solid #cfe6cf;border-radius:8px;padding:10px 12px;margin-bottom:10px"><b class="ok">Linkuri salvate de tine</b><table>`+
+      savedRows.map(([k,v])=>{ const s=sent[k], ap=matchHist(k,s,hist);
+        return `<tr><td>${esc(s.name||v.name||v.text)}${newLink(s)}</td><td>${ap?`<span class="ok"><b>Aplicat ✓</b> ${fmt(ap.t)}</span> <span class="hint">(apasă din nou „Rulează auditul” ca să dispară de aici)</span>`:`<span class="ok"><b>Salvat ✓</b> ${fmt(s.t)}</span><br><span class="hint">se pune pe site în max. 15 min</span>`}</td></tr>`; }).join('')+
+      gone.map(([k,s])=>{ const ap=matchHist(k,s,hist); const s2 = ap && !s.asin ? Object.assign({},s,{asin:ap.asin}) : s; return `<tr><td>${esc(s.name||(ap&&ap.name)||k)}${newLink(s2)}</td><td><span class="ok"><b>Aplicat ✓</b> ${ap?fmt(ap.t):''}</span> <span class="hint">e acum pe toate paginile</span></td></tr>`; }).join('')+
+      `</table></div>` : '')+
     `<p class="${fix?'bad':'ok'}"><b>${fix} produse de înlocuit</b>: duc la o listă de produse (link de căutare) sau le-ai dat NOK. </p><ol class="hint" style="margin:4px 0 10px">
 <li>Apasă pe numele produsului: se deschide amazon.com cu căutarea.</li>
 <li>Alege rezultatul care are <b>aceeași marcă și același model</b> ca numele din listă și multe recenzii (stele). <b>Sari peste cele cu „Sponsored”.</b> Dacă nu e exact modelul, ia-l pe cel mai apropiat de la aceeași marcă.</li>
 <li>Deschide-l, copiază linkul din bara de adrese (sau „Get Link” din SiteStripe), lipește-l în căsuță și apasă „Salvează”.</li>
-<li>Robotul îl pune pe toate paginile site-ului în max. 15 minute.</li></ol>`+
+<li>Rândul rămâne sus, cu verde „Salvat ✓”, iar după ce robotul îl pune pe site (max. 15 minute) scrie „Aplicat ✓”. Toate apar și în „Istoric înlocuiri” mai jos.</li></ol>`+
     `<p class="${due?'warn':'ok'}"><b>${due} produse de verificat</b> (neverificate sau verificate acum peste 30 de zile): deschide-l, apoi „OK” dacă există și e în stoc, sau „NOK” dacă nu.</p>`+
     `<details ${fix||due?'open':''}><summary>Arată lista</summary><table><tr><th>Produs</th><th>Pagini</th><th>Stare</th><th></th></tr>`+
-    rows.map(([k,v])=>{ const t=saved[k]; const r=rank([k,v]);
+    rows.filter(([k])=>!sent[k]).map(([k,v])=>{ const t=saved[k];
       let st, act='';
-      if (sent[k]) st = '<span class="ok">Link nou trimis ✓</span> <span class="hint">se schimbă în max. 15 min</span>';
-      else if (v.kind==='s') { st = '<span class="bad">Listă, nu produs: de înlocuit</span>'; act = box(k); }
+      const h = hist.find(x=>'dp:'+x.asin===k);
+      if (v.kind==='s') { st = '<span class="bad">Listă, nu produs: de înlocuit</span>'; act = box(k); }
       else if (v.kind==='short') { st = '<span class="warn">Robotul află încă produsul din linkul scurt</span>'; act = box(k); }
       else if (nok[k]) { st = '<span class="bad">NOK: de înlocuit</span>'; act = box(k); }
-      else { st = t?`<span class="${now-t>old?'bad':'ok'}">OK ${new Date(t).toLocaleDateString('ro-RO')}</span>`:'<span class="warn">neverificat</span>';
+      else { st = h && t===h.t ? `<span class="ok">Pus de tine ✓ ${new Date(t).toLocaleDateString('ro-RO')}</span>` : t?`<span class="${now-t>old?'bad':'ok'}">OK ${new Date(t).toLocaleDateString('ro-RO')}</span>`:'<span class="warn">neverificat</span>';
              act = `<button data-k="${esc(k)}" onclick="markOk(this)">OK</button> <button data-k="${esc(k)}" onclick="markNok(this)" style="color:#c62828">NOK</button>`; }
-      return `<tr><td><a href="${esc(v.href)}" target="_blank" rel="noopener noreferrer">${esc(v.text)}</a>${v.kind==='s'&&v.head?`<div class="hint">pe pagină, sub titlul: ${esc(v.head)}</div>`:''}${(v.kind!=='dp'||nok[k])&&!sent[k]?act:''}</td><td>${[...v.pages].map(p=>esc(short(p))).join('<br>')}</td><td>${st}</td><td>${v.kind==='dp'&&!nok[k]&&!sent[k]?act:''}</td></tr>`; }).join('')+
-    `</table></details>`;
+      return `<tr><td><a href="${esc(v.href)}" target="_blank" rel="noopener noreferrer">${esc(v.text)}</a>${v.kind==='s'&&v.head?`<div class="hint">pe pagină, sub titlul: ${esc(v.head)}</div>`:''}${(v.kind!=='dp'||nok[k])?act:''}</td><td>${[...v.pages].map(p=>esc(short(p))).join('<br>')}</td><td>${st}</td><td>${v.kind==='dp'&&!nok[k]?act:''}</td></tr>`; }).join('')+
+    `</table></details>`+
+    renderHistory(sent, hist);
+}
+function renderHistory(sent, hist){
+  const items = [];
+  const used = new Set();
+  for (const [k,s] of Object.entries(sent)){
+    const ap = matchHist(k, s, hist);
+    if (ap) used.add(ap);
+    items.push({name:s.name||(ap&&ap.name)||k.replace(/^s:/,'Caută: '), asin:s.asin||(ap&&ap.asin)||'', link:s.link||'', saved:s.t, applied:ap?ap.t:0});
+  }
+  for (const h of hist) if (!used.has(h)) items.push({name:h.name, asin:h.asin, saved:0, applied:h.t});
+  items.sort((a,b)=>(Math.max(b.saved,b.applied))-(Math.max(a.saved,a.applied)));
+  return `<details ${items.length?'open':''} style="margin-top:12px"><summary>Istoric înlocuiri (${items.length})</summary>`+
+    (items.length ? `<table><tr><th>Produs vechi</th><th>Link nou</th><th>Salvat</th><th>Stare</th></tr>`+
+      items.map(x=>`<tr><td>${esc(x.name.replace(/^Caută:\s*/,'căutare: '))}</td><td>${x.asin?`<a href="https://www.amazon.com/dp/${esc(x.asin)}?th=1&psc=1&language=en_US" target="_blank" rel="noopener">amazon.com/dp/${esc(x.asin)}</a>`:esc(x.link.slice(0,60))}</td><td>${x.saved?fmt(x.saved):'<span class="hint">alt browser</span>'}</td><td>${x.applied?`<span class="ok">Aplicat ✓ ${fmt(x.applied)}</span>`:'<span class="warn">În curs (max. 15 min)</span>'}</td></tr>`).join('')+`</table>`
+      : '<p class="hint">Încă nimic.</p>')+`</details>`;
 }
 function markNok(btn){
   const KEY='amzNok_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s));
@@ -264,7 +324,7 @@ async function saveLink(btn){
   try{
     const r = await fetch('https://ntfy.sh/cozyglow-nok-9dbd83fc4789e45a',{method:'POST',body:JSON.stringify({action:'set',site:host,pin:pin,raw:v.raw,href:v.orig,name:v.name,newAsin:asin,newLink:txt,pages:[...v.pages].map(short)})});
     if(!r.ok) throw new Error(r.status);
-    const KEY='amzSet_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s));
+    const KEY='amzSet_'+host; const s=getSent(); s[k]={t:Date.now(), asin:asin, link:txt, name:v.name}; localStorage.setItem(KEY,JSON.stringify(s));
     renderAmazon(window._amz);
   }catch(e){ btn.disabled=false; btn.textContent='Salvează'; alert('Nu s-a putut trimite. Încearcă din nou.'); }
 }
