@@ -28,6 +28,13 @@ NEW = json.load(open(os.path.join(PINS, "new-pins.json"), encoding="utf-8"))["pi
 for _p in NEW:
     _p["image"] = "gen/" + _p["image"] if not _p["image"].startswith("gen/") else _p["image"]
 
+# Seasonal pins (holiday gift guide): pulled out of the normal order, released
+# alternately with the regular fresh pins from SEASONAL_FROM, never cycled again.
+SEASONAL_PAGES = ("gifts-for-renters-small-apartments", "beauty-self-care-gifts-for-her")
+SEASONAL_FROM = "2026-12-07"
+SEASONAL = [p for p in NEW if any(f"/{s}.html" in p["link"] for s in SEASONAL_PAGES)]
+NEW = [p for p in NEW if p not in SEASONAL]
+
 # fresh pins: new ones, with the never-published old ones spread in between
 FRESH, step = [], max(1, len(NEW) // max(1, len(OLD_FIRST)))
 oi = 0
@@ -36,6 +43,15 @@ for i, p in enumerate(NEW):
     if (i + 1) % step == 0 and oi < len(OLD_FIRST):
         FRESH.append(OLD_FIRST[oi]); oi += 1
 FRESH += OLD_FIRST[oi:]
+if SEASONAL:  # slots released before SEASONAL_FROM stay exactly as they were
+    _d0, _ds = dt.date.fromisoformat(SCHEDULE[0][0]), dt.date.fromisoformat(SEASONAL_FROM)
+    _cut = sum([c for d, c in SCHEDULE if dt.date.fromisoformat(d) <= _d0 + dt.timedelta(i)][-1]
+               for i in range(max(0, (_ds - _d0).days)))
+    _mix, _rest = [], FRESH[_cut:]
+    for i in range(max(len(SEASONAL), len(_rest))):
+        if i < len(SEASONAL): _mix.append(SEASONAL[i])
+        if i < len(_rest): _mix.append(_rest[i])
+    FRESH = FRESH[:_cut] + _mix
 CYCLE = NEW + OLD
 SEEDS_FILE = os.path.join(PINS, "seeds.json")
 SEEDS = json.load(open(SEEDS_FILE, encoding="utf-8")) if os.path.exists(SEEDS_FILE) else []
