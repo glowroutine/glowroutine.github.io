@@ -1,48 +1,81 @@
 #!/usr/bin/env python3
-"""Builds one Pinterest RSS feed per board from pins/pins-queue.json.
-Releases ONE new pin per day starting at "start"; after the list ends it
-cycles again with a new tracking tag so every pin link stays unique.
-Run daily by .github/workflows/pinterest-feed.yml."""
+"""Builds one Pinterest RSS feed per board (pins/feeds/<board>.xml).
+v3 (Dec 2026): several pins per day.
+ - pins/new-pins.json: TikTok-style real-photo pins (images in pins/gen/,
+   rendered by pins/render_pins.py).
+ - pins/pins-queue.json: the older real-photo pins (images in pins/).
+Every day the feed releases PER_DAY pins (see SCHEDULE). Fresh pins first;
+when all are used it cycles through everything again with a -rN tag so every
+pin link stays unique. Run daily by .github/workflows/pinterest-feed.yml."""
 import json, re, datetime as dt, os
 from email.utils import format_datetime
 from xml.sax.saxutils import escape as E
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-Q = json.load(open(os.path.join(ROOT, "pins", "pins-queue.json"), encoding="utf-8"))
-SITE, START = Q["site"], dt.date.fromisoformat(Q["start"])
-CYCLE = Q["cycle"]
-for _p in CYCLE:
+PINS = os.path.join(ROOT, "pins")
+# (first day, pins per day). The Pinterest bulk CSV adds 1 more pin/day until 2026-12-30.
+SCHEDULE = [("2026-12-06", 2), ("2026-12-31", 3)]
+KEEP = 40  # newest items kept in each board feed
+
+Q = json.load(open(os.path.join(PINS, "pins-queue.json"), encoding="utf-8"))
+SITE = Q["site"]
+OLD = Q["cycle"]
+for _p in OLD:
     _p.setdefault("link", SITE + "/" + re.sub(r"^\d+_[a-z]+-", "", _p["image"]).rsplit("-", 1)[0] + ".html")
-BYIMG = {p["image"]: p for p in CYCLE}
-FIRST = [BYIMG[x] if isinstance(x, str) else x for x in Q["first"]]
-KEEP = 30
-SEEDS_FILE = os.path.join(ROOT, "pins", "seeds.json")
+BYIMG = {p["image"]: p for p in OLD}
+OLD_FIRST = [BYIMG[x] if isinstance(x, str) else x for x in Q["first"]]
+NEW = json.load(open(os.path.join(PINS, "new-pins.json"), encoding="utf-8"))["pins"]
+for _p in NEW:
+    _p["image"] = "gen/" + _p["image"] if not _p["image"].startswith("gen/") else _p["image"]
+
+# fresh pins: new ones, with the never-published old ones spread in between
+FRESH, step = [], max(1, len(NEW) // max(1, len(OLD_FIRST)))
+oi = 0
+for i, p in enumerate(NEW):
+    FRESH.append(p)
+    if (i + 1) % step == 0 and oi < len(OLD_FIRST):
+        FRESH.append(OLD_FIRST[oi]); oi += 1
+FRESH += OLD_FIRST[oi:]
+CYCLE = NEW + OLD
+SEEDS_FILE = os.path.join(PINS, "seeds.json")
 SEEDS = json.load(open(SEEDS_FILE, encoding="utf-8")) if os.path.exists(SEEDS_FILE) else []
 
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 def item(k):
-    if k < len(FIRST): p, tag = FIRST[k], ""
-    else:
-        j = k - len(FIRST); p, tag = CYCLE[j % len(CYCLE)], f"-r{j // len(CYCLE) + 1}"
-    return p, tag
+    if k < len(FRESH): return FRESH[k], ""
+    j = k - len(FRESH)
+    return CYCLE[j % len(CYCLE)], f"-r{j // len(CYCLE) + 1}"
+
+def slots(today):
+    """yields (datetime, global index) for every pin released up to today"""
+    k = 0
+    phases = [(dt.date.fromisoformat(d), n) for d, n in SCHEDULE]
+    day = phases[0][0]
+    while day <= today:
+        n = [c for d, c in phases if d <= day][-1]
+        for s in range(n):
+            yield dt.datetime.combine(day, dt.time(4, s), dt.timezone.utc), k
+            k += 1
+        day += dt.timedelta(days=1)
 
 today = dt.datetime.now(dt.timezone.utc).date()
-n = (today - START).days
-boards = {p["board"] for p in FIRST + CYCLE}
+if os.environ.get("FEED_DATE"): today = dt.date.fromisoformat(os.environ["FEED_DATE"])
+boards = {p["board"] for p in CYCLE}
 items = {b: [] for b in boards}
-# one permanent starter item per board (Pinterest refuses to connect an empty feed)
-for s in SEEDS:
+for s in SEEDS:  # one permanent starter item per board (Pinterest refuses an empty feed)
     when = dt.datetime.fromisoformat(s["date"] + "T06:00:00+00:00")
     items.setdefault(s["board"], []).append((when, s, s["link"]))
-for k in range(0, n + 1):
+released = skipped = 0
+for when, k in slots(today):
     p, tag = item(k)
-    code = p["image"].rsplit(".", 1)[0] + tag
+    if not p["image"].startswith("http") and not os.path.exists(os.path.join(PINS, p["image"])):
+        skipped += 1; continue  # image failed to render: skip this slot
+    code = p["image"].split("/")[-1].rsplit(".", 1)[0] + tag
     link = f'{p["link"]}?utm_source=pinterest&utm_medium=rss&utm_content={code}'
-    when = dt.datetime.combine(START + dt.timedelta(days=k), dt.time(6, 0), dt.timezone.utc)
-    items[p["board"]].append((when, p, link))
+    items[p["board"]].append((when, p, link)); released += 1
 
-os.makedirs(os.path.join(ROOT, "pins", "feeds"), exist_ok=True)
+os.makedirs(os.path.join(PINS, "feeds"), exist_ok=True)
 for b, its in items.items():
     its = sorted(its, key=lambda t: t[0], reverse=True)[:KEEP]
     out = [f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">\n<channel>\n'
@@ -54,5 +87,6 @@ for b, its in items.items():
                    f'<pubDate>{format_datetime(when)}</pubDate>\n<description>{E(p["description"])}</description>\n'
                    f'<enclosure url="{img}" type="image/jpeg" length="0"/>\n<media:content url="{img}" medium="image" type="image/jpeg"/>\n</item>\n')
     out.append('</channel>\n</rss>\n')
-    open(os.path.join(ROOT, "pins", "feeds", slug(b) + ".xml"), "w", encoding="utf-8").write("".join(out))
-print("published up to index", n, "->", {b: len(v) for b, v in items.items()})
+    open(os.path.join(PINS, "feeds", slug(b) + ".xml"), "w", encoding="utf-8").write("".join(out))
+print(f"{today}: released {released} pins (skipped {skipped}); fresh pool {len(FRESH)};",
+      {b: len(v) for b, v in items.items()})
