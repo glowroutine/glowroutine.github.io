@@ -3,14 +3,21 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/nok-fix.yml", ".github/scripts/nok_fix.py"]
+# GitHub nu porneste sigur cron-ul la 15 min, asa ca robotul sta pornit ~5h50m,
+# verifica mesajele din /admin in fiecare minut, apoi se reporneste singur.
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: nok-fix
   cancel-in-progress: false
 jobs:
   fix:
     runs-on: ubuntu-latest
+    timeout-minutes: 358
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,4 +29,15 @@ jobs:
           NOK_PIN_SHA256: 7e41c34e3eeaf765e6af98aab899d2978d1aae73f48936f24b42e3465d927e25
           SITE_HOST: glowroutinebeauty.com
           SITE_TAG: glowroutine0c1-20
-        run: python .github/scripts/nok_fix.py
+        run: |
+          end=$((SECONDS + 350*60))
+          while [ $SECONDS -lt $end ]; do
+            git pull -q --rebase || true
+            python .github/scripts/nok_fix.py || echo "rularea a esuat, reincerc peste 1 min"
+            sleep 60
+          done
+      - name: Restart (stays on all the time)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run nok-fix.yml --ref main -R ${{ github.repository }}
