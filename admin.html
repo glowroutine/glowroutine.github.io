@@ -61,7 +61,7 @@
   <div id="out"></div>
   <div class="card" id="amzCard" style="display:none">
     <b>Produse Amazon (verificare manuală)</b>
-    <div class="hint">Amazon nu permite verificarea automată a produselor, așa că aici ai lista lor. Linkurile se deschid direct pe amazon.com (magazinul din SUA), nu pe amazon.de. Dacă Amazon îți cere locația, alege „United States”. Deschide-l pe fiecare, iar dacă produsul există și e în stoc, apasă „OK”. Bifa se ține minte în acest browser și apare cu roșu dacă e mai veche de 30 de zile.</div>
+    <div class="hint">Amazon nu permite verificarea automată a produselor, așa că aici ai lista lor. Linkurile se deschid direct pe amazon.com (magazinul din SUA), nu pe amazon.de. Dacă Amazon îți cere locația, alege „United States”. Deschide-l pe fiecare, iar dacă produsul există și e în stoc, apasă „OK”. Dacă produsul nu mai există sau nu e în stoc, apasă „NOK”: se deschide GitHub cu tot completat, tu apeși doar „Create”, iar robotul îl înlocuiește automat în ~1 minut. Bifa se ține minte în acest browser și apare cu roșu dacă e mai veche de 30 de zile.</div>
     <div id="amzList"></div>
   </div>
 </section>
@@ -70,8 +70,8 @@
 <script>
 /* ===== CONFIG per site ===== */
 const SITES = {
-  "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C"},
-  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", report:"https://datastudio.google.com/reporting/b9fc70c1-8766-4233-b74a-8b98560b69ce/page/TlJ0C"}
+  "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", repo:"CozySmallSpace/CozySmallSpace.github.io", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C"},
+  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", repo:"glowroutine/glowroutine.github.io", report:"https://datastudio.google.com/reporting/b9fc70c1-8766-4233-b74a-8b98560b69ce/page/TlJ0C"}
 };
 const host = location.hostname.replace(/^www\./,'');
 const CFG = SITES[host] || SITES["cozysmallspace.org"];
@@ -155,7 +155,7 @@ async function runAudit(){
           if (!asin && !isShort) label = 'Căutare: ' + (u.searchParams.get('k')||'').replace(/\+/g,' ');
           const nice = label.replace(/\s+/g,' ').replace(/^\d+\.\s*/,'').trim().slice(0,90);
           const us = asin ? 'https://www.amazon.com/dp/'+asin+'?th=1&psc=1&language=en_US' : 'https://www.amazon.com/s?k='+encodeURIComponent(isShort ? nice : (u.searchParams.get('k')||'').replace(/\+/g,' '))+'&language=en_US';
-          amazon.set(key,{pages:new Set(),text:label.replace(/\s+/g,' ').trim().slice(0,90) || key,asin:!!(asin||isShort),href:us,short:isShort});
+          amazon.set(key,{pages:new Set(),text:label.replace(/\s+/g,' ').trim().slice(0,90) || key,asin:!!(asin||isShort),href:us,short:isShort,orig:u.href,code:asin||'',name:nice});
         }
         amazon.get(key).pages.add(p);
         return;
@@ -195,7 +195,7 @@ async function runAudit(){
 
 function renderAmazon(amazon){
   const KEY='amzChecked_'+host; const saved = JSON.parse(localStorage.getItem(KEY)||'{}');
-  const old = 30*864e5, now=Date.now();
+  const old = 30*864e5, now=Date.now(); const nok = JSON.parse(localStorage.getItem('amzNok_'+host)||'{}'); window._amz = amazon;
   const rows=[...amazon.entries()].sort((a,b)=>(b[1].asin-a[1].asin)||((saved[a[0]]||0)-(saved[b[0]]||0)));
   const due = rows.filter(([k,v])=>v.asin && (!saved[k]||now-saved[k]>old)).length;
   document.getElementById('amzCard').style.display='';
@@ -203,8 +203,16 @@ function renderAmazon(amazon){
     `<p class="${due?'warn':'ok'}"><b>${due} produse de verificat</b> (neverificate sau verificate acum peste 30 de zile). Linkurile de căutare Amazon nu expiră, deci nu trebuie verificate.</p>`+
     `<details ${due?'open':''}><summary>Arată lista</summary><table><tr><th>Produs</th><th>Pagini</th><th>Ultima verificare</th><th></th></tr>`+
     rows.map(([k,v])=>{ const t=saved[k]; const s = !v.asin?'<span class="hint">căutare, nu expiră</span>': t?`<span class="${now-t>old?'bad':'ok'}">${new Date(t).toLocaleDateString('ro-RO')}</span>`:'<span class="warn">niciodată</span>';
-      return `<tr><td><a href="${esc(v.href)}" target="_blank" rel="noopener noreferrer">${esc(v.text)}</a>${v.short?' <span class="hint">(căutare pe amazon.com după nume)</span>':''}</td><td>${[...v.pages].map(p=>esc(short(p))).join('<br>')}</td><td>${s}</td><td>${v.asin?`<button data-k="${esc(k)}" onclick="markOk(this)">OK</button>`:''}</td></tr>`; }).join('')+
+      return `<tr><td><a href="${esc(v.href)}" target="_blank" rel="noopener noreferrer">${esc(v.text)}</a>${v.short?' <span class="hint">(căutare pe amazon.com după nume)</span>':''}</td><td>${[...v.pages].map(p=>esc(short(p))).join('<br>')}</td><td>${s}</td><td>${v.asin?(nok[k]?'<span class="bad">NOK trimis</span>':`<button data-k="${esc(k)}" onclick="markOk(this)">OK</button> <button data-k="${esc(k)}" onclick="markNok(this)" style="color:#c62828">NOK</button>`):''}</td></tr>`; }).join('')+
     `</table></details>`;
+}
+function markNok(btn){
+  const v = window._amz.get(btn.dataset.k); if(!v) return;
+  const body = 'Produs stricat sau indisponibil, marcat din /admin.\n\nname: '+v.name+'\nhref: '+v.orig+'\nasin: '+v.code+'\npages: '+[...v.pages].map(short).join(', ')+'\n\n(Robotul înlocuiește automat linkul cu o căutare Amazon cu tag-ul tău și închide issue-ul.)';
+  const url = 'https://github.com/'+CFG.repo+'/issues/new?title='+encodeURIComponent('NOK: '+v.name)+'&body='+encodeURIComponent(body);
+  window.open(url,'_blank','noopener');
+  const KEY='amzNok_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s));
+  btn.parentNode.innerHTML='<span class="bad">NOK trimis</span>';
 }
 function markOk(btn){ const KEY='amzChecked_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s)); btn.textContent='✓'; btn.disabled=true; }
 </script>
