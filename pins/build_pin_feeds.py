@@ -28,12 +28,16 @@ NEW = json.load(open(os.path.join(PINS, "new-pins.json"), encoding="utf-8"))["pi
 for _p in NEW:
     _p["image"] = "gen/" + _p["image"] if not _p["image"].startswith("gen/") else _p["image"]
 
-# Seasonal pins (holiday gift guide): pulled out of the normal order, released
-# alternately with the regular fresh pins from SEASONAL_FROM, never cycled again.
-SEASONAL_PAGES = ("gifts-for-renters-small-apartments", "beauty-self-care-gifts-for-her")
-SEASONAL_FROM = "2026-12-07"
-SEASONAL = [p for p in NEW if any(f"/{s}.html" in p["link"] for s in SEASONAL_PAGES)]
-NEW = [p for p in NEW if p not in SEASONAL]
+# Seasonal / gift-guide pins: pulled out of the normal order and released as the
+# first pin of the day (one per day) from their start date, never cycled again.
+SEASONAL_PAGES = {  # page slug -> first day it may be released
+    "gifts-for-renters-small-apartments": "2026-12-07", "beauty-self-care-gifts-for-her": "2026-12-07",
+    "housewarming-gifts-small-apartments": "2026-12-07", "birthday-gifts-for-her-beauty": "2026-12-07",
+    "valentines-day-gifts-cozy-home": "2027-01-20", "valentines-day-beauty-gifts-for-her": "2027-01-20",
+}
+def _page(p): return p["link"].rsplit("/", 1)[-1].split(".html")[0]
+SEASONAL = [p for p in NEW if _page(p) in SEASONAL_PAGES]
+NEW = [p for p in NEW if _page(p) not in SEASONAL_PAGES]
 
 # fresh pins: new ones, with the never-published old ones spread in between
 FRESH, step = [], max(1, len(NEW) // max(1, len(OLD_FIRST)))
@@ -43,15 +47,23 @@ for i, p in enumerate(NEW):
     if (i + 1) % step == 0 and oi < len(OLD_FIRST):
         FRESH.append(OLD_FIRST[oi]); oi += 1
 FRESH += OLD_FIRST[oi:]
-if SEASONAL:  # slots released before SEASONAL_FROM stay exactly as they were
-    _d0, _ds = dt.date.fromisoformat(SCHEDULE[0][0]), dt.date.fromisoformat(SEASONAL_FROM)
-    _cut = sum([c for d, c in SCHEDULE if dt.date.fromisoformat(d) <= _d0 + dt.timedelta(i)][-1]
-               for i in range(max(0, (_ds - _d0).days)))
-    _mix, _rest = [], FRESH[_cut:]
-    for i in range(max(len(SEASONAL), len(_rest))):
-        if i < len(SEASONAL): _mix.append(SEASONAL[i])
-        if i < len(_rest): _mix.append(_rest[i])
-    FRESH = FRESH[:_cut] + _mix
+if SEASONAL:  # days before the first seasonal start date stay exactly as they were
+    _order = list(SEASONAL_PAGES)
+    _queue = sorted(SEASONAL, key=lambda p: (SEASONAL_PAGES[_page(p)], _order.index(_page(p))))
+    _base, _out, _day = list(FRESH), [], dt.date.fromisoformat(SCHEDULE[0][0])
+    while _base or _queue:
+        _n = [c for d, c in SCHEDULE if dt.date.fromisoformat(d) <= _day][-1]
+        for _s in range(_n):
+            _ready = [q for q in _queue if dt.date.fromisoformat(SEASONAL_PAGES[_page(q)]) <= _day]
+            if _s == 0 and _ready:
+                _out.append(_ready[0]); _queue.remove(_ready[0])
+            elif _base:
+                _out.append(_base.pop(0))
+            elif _ready:
+                _out.append(_ready[0]); _queue.remove(_ready[0])
+        _day += dt.timedelta(days=1)
+        if _day.year > 2030: break
+    FRESH = _out
 CYCLE = NEW + OLD
 SEEDS_FILE = os.path.join(PINS, "seeds.json")
 SEEDS = json.load(open(SEEDS_FILE, encoding="utf-8")) if os.path.exists(SEEDS_FILE) else []
