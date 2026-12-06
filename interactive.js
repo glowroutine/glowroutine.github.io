@@ -489,3 +489,62 @@
     initChecklistForGrid: initChecklistForGrid
   };
 })();
+
+/* ---------- Amazon tracking ID by traffic source (Pinterest / TikTok / Google / direct) ----------
+   Amazon only reports which tracking ID earned a sale, so each source gets its own ID.
+   A source whose ID is empty keeps the default tag. Edit only SOURCE_TAGS below. */
+(function(){
+  var DEFAULT_TAG = 'glowroutine0c1-20';
+  var SOURCE_TAGS = {
+    pinterest: 'glowpinterest06-20',
+    tiktok:    '',   // no TikTok account for Glow
+    search:    'glowgoogle-20'   // Google / Bing / DuckDuckGo
+  };
+  var KEY = 'amz_src_v1';
+
+  function detect(){
+    var src = '';
+    try { src = (new URLSearchParams(location.search).get('utm_source') || '').toLowerCase(); } catch(e){}
+    if (src.indexOf('pin') === 0) return 'pinterest';
+    if (src.indexOf('tiktok') === 0 || src === 'tt') return 'tiktok';
+    var ref = '';
+    try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch(e){}
+    if (ref && ref !== location.hostname){
+      if (/(^|\.)pinterest\.|(^|\.)pin\.it$/.test(ref)) return 'pinterest';
+      if (/(^|\.)tiktok\.com$/.test(ref)) return 'tiktok';
+      if (/(^|\.)(google|bing|duckduckgo|yahoo|ecosia)\./.test(ref)) return 'search';
+    }
+    var ua = navigator.userAgent || '';
+    if (/Pinterest/i.test(ua)) return 'pinterest';
+    if (/musical_ly|Bytedance|TikTok/i.test(ua)) return 'tiktok';
+    return '';
+  }
+
+  var stored = '';
+  try { stored = sessionStorage.getItem(KEY) || ''; } catch(e){}
+  var found = detect();
+  var source = found || stored;
+  if (found && found !== stored){ try { sessionStorage.setItem(KEY, found); } catch(e){} }
+
+  var tag = (source && SOURCE_TAGS[source]) || DEFAULT_TAG;
+
+  function retag(a){
+    if (!a || !a.href || a.href.indexOf('amazon.') === -1) return;
+    if (tag === DEFAULT_TAG) return;
+    a.href = a.href.replace(/([?&]tag=)[^&#]*/, '$1' + tag);
+  }
+  function retagAll(){
+    var links = document.querySelectorAll('a[href*="amazon."]');
+    for (var i = 0; i < links.length; i++) retag(links[i]);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', retagAll); else retagAll();
+
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href*="amazon."]') : null;
+    if (!a) return;
+    retag(a);
+    if (typeof window.gtag === 'function'){
+      window.gtag('event', 'amazon_click', { traffic_src: source || 'direct', amazon_tag: tag, link_url: a.href });
+    }
+  }, true);
+})();
