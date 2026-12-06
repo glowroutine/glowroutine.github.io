@@ -13,10 +13,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python pins/build_pin_feeds.py
-      - name: Commit feeds
+      - run: pip install pillow
+      - name: Render new pin images
+        run: python pins/render_pins.py
+      - name: Build feeds
+        run: python pins/build_pin_feeds.py
+      - name: Commit pins and feeds
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add pins/feeds
-          git diff --cached --quiet || (git commit -m "Daily Pinterest feed update" && git push)
+          git add pins/feeds pins/gen
+          git diff --cached --quiet || (git commit -m "Daily Pinterest feed update" && git pull --rebase && git push)
