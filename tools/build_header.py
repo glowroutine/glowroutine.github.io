@@ -12,6 +12,8 @@ The "Build header" GitHub Action runs it on every push to main that touches .htm
 - Labels come from nav.json items.<slug>.<lang>, falling back to English.
 """
 import glob, html, json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sister_card
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -171,6 +173,7 @@ def main():
         current = '/' + f
         new = s[:m.start()] + build(lang, lang_switch, current) + s[m.end():]
         new = re.sub(r'(href="/?style\.css)\?v=\d+', rf'\1?v={CSS_VER}', new)
+        new = sister_card.apply(new, lang, f)
         if 'src="/header.js' not in new:
             new = new.replace('</body>', JS_TAG + '\n</body>', 1)
         if new != s:
