@@ -1,0 +1,230 @@
+{
+ "_readme": "Single source for the GlowRoutine header menu. Add a guide: put its EN slug in a group's items and its label in items below (en required, other languages optional, falls back to English with an EN mark). Then run: python3 tools/build_header.py (the Build header Action also runs it on push to main).",
+ "languages": [
+  "en",
+  "de",
+  "fr",
+  "es",
+  "it",
+  "nl",
+  "pl",
+  "sv"
+ ],
+ "ui": {
+  "rooms": {
+   "en": "Shop by category"
+  },
+  "gifts": {
+   "en": "Gift Guides"
+  },
+  "planner": {
+   "en": "Routine Matcher"
+  },
+  "tips": {
+   "en": "Tips & Guides"
+  },
+  "saved": {
+   "en": "Saved"
+  },
+  "search": {
+   "en": "Search guides…"
+  },
+  "none": {
+   "en": "No guide found — try another word."
+  },
+  "menu": {
+   "en": "Menu"
+  },
+  "close": {
+   "en": "Close"
+  },
+  "promo_t": {
+   "en": "Not sure where to start?"
+  },
+  "promo_d": {
+   "en": "Answer 4 quick questions and get a routine matched to your skin, hair and budget."
+  },
+  "promo_cta": {
+   "en": "Try the Routine Matcher"
+  }
+ },
+ "groups": [
+  {
+   "id": "skin",
+   "label": {
+    "en": "Skincare Tech"
+   },
+   "icon": "sparkle",
+   "items": [
+    "led-light-therapy-face-masks",
+    "microcurrent-radiofrequency-facial-devices",
+    "facial-steamers-at-home-spa-tools",
+    "facial-massage-gua-sha-tools",
+    "skincare-tech-routine-guide"
+   ]
+  },
+  {
+   "id": "hair",
+   "label": {
+    "en": "Hair Care"
+   },
+   "icon": "hair",
+   "items": [
+    "silk-pillowcases-hair-care-essentials",
+    "high-end-hair-styling-tools",
+    "compact-hair-straighteners-travel-stylers",
+    "scalp-care-hair-growth-tools",
+    "hair-heat-damage-prevention-guide"
+   ]
+  },
+  {
+   "id": "makeup",
+   "label": {
+    "en": "Makeup & Vanity"
+   },
+   "icon": "mirror",
+   "items": [
+    "lighted-makeup-mirrors",
+    "makeup-jewelry-travel-organizers",
+    "fine-jewelry-care-display-boxes",
+    "eyebrow-eyelash-tools",
+    "makeup-organization-system-guide"
+   ]
+  },
+  {
+   "id": "nails",
+   "label": {
+    "en": "Nail Care"
+   },
+   "icon": "nail",
+   "items": [
+    "uv-led-gel-nail-lamps",
+    "electric-nail-files-manicure-drill-kits",
+    "press-on-nails-manicure-kits"
+   ]
+  },
+  {
+   "id": "bath",
+   "label": {
+    "en": "Bath & Wellness"
+   },
+   "icon": "bath",
+   "items": [
+    "luxury-bath-aromatherapy-rituals",
+    "recovery-wellness-tech-for-women",
+    "designer-perfume-organizers-atomizer-sets",
+    "at-home-self-care-ritual-guide"
+   ]
+  },
+  {
+   "id": "body",
+   "label": {
+    "en": "Body & Smile"
+   },
+   "icon": "body",
+   "items": [
+    "body-contouring-sculpting-tech",
+    "self-tanning-bronzing-tools",
+    "teeth-whitening-smile-care"
+   ]
+  },
+  {
+   "id": "gifts",
+   "label": {
+    "en": "Gift Guides"
+   },
+   "icon": "gift",
+   "items": [
+    "beauty-self-care-gifts-for-her",
+    "birthday-gifts-for-her-beauty",
+    "valentines-day-beauty-gifts-for-her"
+   ]
+  }
+ ],
+ "items": {
+  "led-light-therapy-face-masks": {
+   "en": "LED light therapy masks"
+  },
+  "microcurrent-radiofrequency-facial-devices": {
+   "en": "Microcurrent & RF devices"
+  },
+  "facial-steamers-at-home-spa-tools": {
+   "en": "Facial steamers"
+  },
+  "facial-massage-gua-sha-tools": {
+   "en": "Gua sha & facial massage"
+  },
+  "skincare-tech-routine-guide": {
+   "en": "Build a skincare tech routine"
+  },
+  "silk-pillowcases-hair-care-essentials": {
+   "en": "Silk pillowcases & overnight care"
+  },
+  "high-end-hair-styling-tools": {
+   "en": "High-end hair stylers"
+  },
+  "compact-hair-straighteners-travel-stylers": {
+   "en": "Travel straighteners"
+  },
+  "scalp-care-hair-growth-tools": {
+   "en": "Scalp care & hair growth"
+  },
+  "hair-heat-damage-prevention-guide": {
+   "en": "Prevent heat damage"
+  },
+  "lighted-makeup-mirrors": {
+   "en": "Lighted makeup mirrors"
+  },
+  "makeup-jewelry-travel-organizers": {
+   "en": "Makeup & jewelry travel organizers"
+  },
+  "fine-jewelry-care-display-boxes": {
+   "en": "Jewelry care & display"
+  },
+  "eyebrow-eyelash-tools": {
+   "en": "Brow & lash tools"
+  },
+  "makeup-organization-system-guide": {
+   "en": "Organize your makeup"
+  },
+  "uv-led-gel-nail-lamps": {
+   "en": "UV/LED gel nail lamps"
+  },
+  "electric-nail-files-manicure-drill-kits": {
+   "en": "Electric nail files"
+  },
+  "press-on-nails-manicure-kits": {
+   "en": "Press-on nails & manicure kits"
+  },
+  "luxury-bath-aromatherapy-rituals": {
+   "en": "Luxury bath & aromatherapy"
+  },
+  "recovery-wellness-tech-for-women": {
+   "en": "Recovery & wellness tech"
+  },
+  "designer-perfume-organizers-atomizer-sets": {
+   "en": "Perfume organizers & atomizers"
+  },
+  "at-home-self-care-ritual-guide": {
+   "en": "Build a self-care ritual"
+  },
+  "body-contouring-sculpting-tech": {
+   "en": "Body contouring & sculpting"
+  },
+  "self-tanning-bronzing-tools": {
+   "en": "Self-tanning & bronzing"
+  },
+  "teeth-whitening-smile-care": {
+   "en": "Teeth whitening & smile care"
+  },
+  "beauty-self-care-gifts-for-her": {
+   "en": "Holiday beauty gifts"
+  },
+  "birthday-gifts-for-her-beauty": {
+   "en": "Birthday gifts for her"
+  },
+  "valentines-day-beauty-gifts-for-her": {
+   "en": "Valentine's beauty gifts"
+  }
+ }
+}
