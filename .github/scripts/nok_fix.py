@@ -155,7 +155,9 @@ subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True
 subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
 subprocess.run(["git", "add", *sorted(changed)], check=True)
 msg = "Admin robot: " + ("; ".join(done) if done else f"amzn.to map +{new_map}")
-subprocess.run(["git", "commit", "-m", msg[:200]], check=True)
+# Corpul commit-ului: cate o linie "REPLACED: nume -> ASIN" (pagina /admin le citeste pentru "Istoric inlocuiri")
+body = "\n".join("REPLACED: " + d for d in done) or "amzn.to map"
+subprocess.run(["git", "commit", "-m", msg[:200], "-m", body], check=True)
 for _ in range(3):
     subprocess.run(["git", "pull", "--rebase", "-q"], check=False)
     if subprocess.run(["git", "push"]).returncode == 0:
