@@ -61,7 +61,7 @@
   <div id="out"></div>
   <div class="card" id="amzCard" style="display:none">
     <b>Produse Amazon (verificare manuală)</b>
-    <div class="hint">Amazon nu permite verificarea automată a produselor, așa că aici ai lista lor. Linkurile se deschid direct pe amazon.com (magazinul din SUA), nu pe amazon.de. Dacă Amazon îți cere locația, alege „United States”. Deschide-l pe fiecare, iar dacă produsul există și e în stoc, apasă „OK”. Dacă produsul nu mai există sau nu e în stoc, apasă „NOK”. Atât: robotul îl înlocuiește singur pe site cu o căutare Amazon cu tag-ul tău, în maximum o oră. Bifa se ține minte în acest browser și apare cu roșu dacă e mai veche de 30 de zile.</div>
+    <div class="hint">Amazon nu permite verificarea automată a produselor, așa că aici ai lista lor. Linkurile se deschid direct pe amazon.com (magazinul din SUA), nu pe amazon.de. Dacă Amazon îți cere locația, alege „United States”. Un link bun duce direct la produs; dacă duce la o listă, e de înlocuit (vezi mai jos). Deschide fiecare produs: dacă există și e în stoc, apasă „OK”; dacă nu, apasă „NOK” și lipești linkul unui produs bun în locul lui. Robotul pune linkul nou pe toate paginile în max. 15 minute. Bifa se ține minte în acest browser și apare cu roșu dacă e mai veche de 30 de zile.</div>
     <div id="amzList"></div>
   </div>
 </section>
@@ -116,6 +116,7 @@ async function runAudit(){
   }catch(e){ st.textContent=' Nu pot citi sitemap.xml'; return; }
   pages = [...new Set(pages)];
 
+  let AMAP = {}; try{ const r = await fetch('/amzn-map.json',{cache:'no-store'}); if(r.ok) AMAP = await r.json(); }catch(e){}
   const problems = [];            // {sev, page, what, url}
   const internal = new Map();     // url -> Set(pages)
   const amazon = new Map();       // key -> {pages:Set, text, asin, href}
@@ -147,15 +148,19 @@ async function runAudit(){
         const asin = (u.pathname.match(/\/(?:dp|gp\/product)\/([^\/?]+)/)||[])[1];
         if (asin && !/^[A-Z0-9]{10}$/.test(asin)) problems.push({sev:'bad',page:p,what:`Cod produs (ASIN) greșit: ${asin}`,url:u.href});
         if (!/\/(dp|gp\/product|s)(\/|$)/.test(u.pathname) && u.hostname.indexOf('amzn')<0) problems.push({sev:'warn',page:p,what:'Link Amazon neobișnuit (nici produs, nici căutare)',url:u.href});
-        const key = asin ? 'dp:'+asin : isShort ? 'short:'+u.pathname : 's:'+(u.searchParams.get('k')||u.pathname);
+        const sAsin = isShort ? (AMAP[u.pathname]||'') : '';
+        const key = asin ? 'dp:'+asin : isShort ? 'short:'+u.pathname : 's:'+(u.searchParams.get('k')||u.pathname).toLowerCase().replace(/\s+/g,' ');
         if(!amazon.has(key)){
           let label = '';
           for (const h of heads){ if (h.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) label = h.textContent; else break; }
           if (!label) label = a.textContent || '';
-          if (!asin && !isShort) label = 'Căutare: ' + (u.searchParams.get('k')||'').replace(/\+/g,' ');
+          const head = label.replace(/\s+/g,' ').replace(/^\d+\.\s*/,'').trim().slice(0,90);
+          if (!asin && !isShort) label = 'Caută: ' + (u.searchParams.get('k')||'').replace(/\+/g,' ');
           const nice = label.replace(/\s+/g,' ').replace(/^\d+\.\s*/,'').trim().slice(0,90);
-          const us = asin ? 'https://www.amazon.com/dp/'+asin+'?th=1&psc=1&language=en_US' : 'https://www.amazon.com/s?k='+encodeURIComponent(isShort ? nice : (u.searchParams.get('k')||'').replace(/\+/g,' '))+'&language=en_US';
-          amazon.set(key,{pages:new Set(),text:label.replace(/\s+/g,' ').trim().slice(0,90) || key,asin:!!(asin||isShort),href:us,short:isShort,orig:u.href,code:asin||'',name:nice});
+          const code = asin || sAsin;
+          const kind = code ? 'dp' : isShort ? 'short' : 's';
+          const us = code ? 'https://www.amazon.com/dp/'+code+'?th=1&psc=1&language=en_US' : 'https://www.amazon.com/s?k='+encodeURIComponent(isShort ? nice : (u.searchParams.get('k')||'').replace(/\+/g,' '))+'&language=en_US';
+          amazon.set(key,{pages:new Set(),text:label.replace(/\s+/g,' ').trim().slice(0,90) || key,kind:kind,head:head,href:us,orig:u.href,raw:raw,code:code,name:nice});
         }
         amazon.get(key).pages.add(p);
         return;
@@ -182,7 +187,8 @@ async function runAudit(){
   document.getElementById('sum').innerHTML =
     `<span class="pill ${bad?'bad':'ok'}">${bad?bad+' probleme grave':'✓ Nimic grav'}</span>`+
     `<span class="pill ${warn?'warn':'ok'}">${warn} avertismente</span>`+
-    `<span class="pill">${amazon.size} produse/căutări Amazon unice</span>`;
+    `<span class="pill">${amazon.size} produse Amazon unice</span>`+
+    (()=>{ const n=[...amazon.values()].filter(v=>v.kind!=='dp').length; return `<span class="pill ${n?'bad':'ok'}">${n?n+' produse duc la o listă, nu la produs':'✓ Toate duc direct la produs'}</span>`; })();
   if (problems.length){
     problems.sort((a,b)=>a.sev===b.sev?0:a.sev==='bad'?-1:1);
     out.innerHTML = `<div class="card"><b>Ce trebuie reparat</b><table><tr><th></th><th>Problema</th><th>Pe pagina</th><th>Link</th></tr>`+
@@ -195,28 +201,51 @@ async function runAudit(){
 
 function renderAmazon(amazon){
   const KEY='amzChecked_'+host; const saved = JSON.parse(localStorage.getItem(KEY)||'{}');
-  const old = 30*864e5, now=Date.now(); const nok = JSON.parse(localStorage.getItem('amzNok_'+host)||'{}'); window._amz = amazon;
-  const rows=[...amazon.entries()].sort((a,b)=>(b[1].asin-a[1].asin)||((saved[a[0]]||0)-(saved[b[0]]||0)));
-  const due = rows.filter(([k,v])=>v.asin && (!saved[k]||now-saved[k]>old)).length;
+  const old = 30*864e5, now=Date.now(); const nok = JSON.parse(localStorage.getItem('amzNok_'+host)||'{}');
+  const sent = JSON.parse(localStorage.getItem('amzSet_'+host)||'{}'); window._amz = amazon;
+  const rank = ([k,v]) => sent[k] ? 5 : (v.kind!=='dp' || nok[k]) ? 0 : (!saved[k]||now-saved[k]>old) ? 1 : 2;
+  const rows=[...amazon.entries()].sort((a,b)=>(rank(a)-rank(b))||((saved[a[0]]||0)-(saved[b[0]]||0)));
+  const fix = rows.filter(r=>rank(r)===0).length, due = rows.filter(r=>rank(r)===1).length;
+  const box = k => `<div style="margin-top:6px;display:flex;gap:6px"><input data-k="${esc(k)}" placeholder="lipește aici linkul produsului corect de pe amazon.com" style="flex:1;min-width:0;padding:6px;border:1px solid #ccc;border-radius:6px"><button data-k="${esc(k)}" onclick="saveLink(this)">Salvează</button></div>`;
   document.getElementById('amzCard').style.display='';
   document.getElementById('amzList').innerHTML =
-    `<p class="${due?'warn':'ok'}"><b>${due} produse de verificat</b> (neverificate sau verificate acum peste 30 de zile). Linkurile de căutare Amazon nu expiră, deci nu trebuie verificate.</p>`+
-    `<details ${due?'open':''}><summary>Arată lista</summary><table><tr><th>Produs</th><th>Pagini</th><th>Ultima verificare</th><th></th></tr>`+
-    rows.map(([k,v])=>{ const t=saved[k]; const s = !v.asin?'<span class="hint">căutare, nu expiră</span>': t?`<span class="${now-t>old?'bad':'ok'}">${new Date(t).toLocaleDateString('ro-RO')}</span>`:'<span class="warn">niciodată</span>';
-      return `<tr><td><a href="${esc(v.href)}" target="_blank" rel="noopener noreferrer">${esc(v.text)}</a>${v.short?' <span class="hint">(căutare pe amazon.com după nume)</span>':''}</td><td>${[...v.pages].map(p=>esc(short(p))).join('<br>')}</td><td>${s}</td><td>${v.asin?(nok[k]?'<span class="ok">NOK trimis ✓</span>':`<button data-k="${esc(k)}" onclick="markOk(this)">OK</button> <button data-k="${esc(k)}" onclick="markNok(this)" style="color:#c62828">NOK</button>`):''}</td></tr>`; }).join('')+
+    `<p class="${fix?'bad':'ok'}"><b>${fix} produse de înlocuit</b>: duc la o listă de produse (link de căutare) sau le-ai dat NOK. </p><ol class="hint" style="margin:4px 0 10px">
+<li>Apasă pe numele produsului: se deschide amazon.com cu căutarea.</li>
+<li>Alege rezultatul care are <b>aceeași marcă și același model</b> ca numele din listă și multe recenzii (stele). <b>Sari peste cele cu „Sponsored”.</b> Dacă nu e exact modelul, ia-l pe cel mai apropiat de la aceeași marcă.</li>
+<li>Deschide-l, copiază linkul din bara de adrese (sau „Get Link” din SiteStripe), lipește-l în căsuță și apasă „Salvează”.</li>
+<li>Robotul îl pune pe toate paginile site-ului în max. 15 minute.</li></ol>`+
+    `<p class="${due?'warn':'ok'}"><b>${due} produse de verificat</b> (neverificate sau verificate acum peste 30 de zile): deschide-l, apoi „OK” dacă există și e în stoc, sau „NOK” dacă nu.</p>`+
+    `<details ${fix||due?'open':''}><summary>Arată lista</summary><table><tr><th>Produs</th><th>Pagini</th><th>Stare</th><th></th></tr>`+
+    rows.map(([k,v])=>{ const t=saved[k]; const r=rank([k,v]);
+      let st, act='';
+      if (sent[k]) st = '<span class="ok">Link nou trimis ✓</span> <span class="hint">se schimbă în max. 15 min</span>';
+      else if (v.kind==='s') { st = '<span class="bad">Listă, nu produs: de înlocuit</span>'; act = box(k); }
+      else if (v.kind==='short') { st = '<span class="warn">Robotul află încă produsul din linkul scurt</span>'; act = box(k); }
+      else if (nok[k]) { st = '<span class="bad">NOK: de înlocuit</span>'; act = box(k); }
+      else { st = t?`<span class="${now-t>old?'bad':'ok'}">OK ${new Date(t).toLocaleDateString('ro-RO')}</span>`:'<span class="warn">neverificat</span>';
+             act = `<button data-k="${esc(k)}" onclick="markOk(this)">OK</button> <button data-k="${esc(k)}" onclick="markNok(this)" style="color:#c62828">NOK</button>`; }
+      return `<tr><td><a href="${esc(v.href)}" target="_blank" rel="noopener noreferrer">${esc(v.text)}</a>${v.kind==='s'&&v.head?`<div class="hint">pe pagină, sub titlul: ${esc(v.head)}</div>`:''}${(v.kind!=='dp'||nok[k])&&!sent[k]?act:''}</td><td>${[...v.pages].map(p=>esc(short(p))).join('<br>')}</td><td>${st}</td><td>${v.kind==='dp'&&!nok[k]&&!sent[k]?act:''}</td></tr>`; }).join('')+
     `</table></details>`;
 }
-async function markNok(btn){
-  const v = window._amz.get(btn.dataset.k); if(!v) return;
+function markNok(btn){
+  const KEY='amzNok_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s));
+  renderAmazon(window._amz);
+}
+function asinOf(t){ const m = t.match(/\/(?:dp|gp\/product|gp\/aw\/d|ASIN)\/([A-Z0-9]{10})(?:[\/?&#]|$)/) || t.trim().match(/^([A-Z0-9]{10})$/); return m?m[1]:''; }
+async function saveLink(btn){
+  const k = btn.dataset.k, v = window._amz.get(k); if(!v) return;
+  const inp = btn.parentNode.querySelector('input'); const txt = (inp.value||'').trim();
+  const asin = asinOf(txt), isShort = /^https?:\/\/amzn\.to\/[A-Za-z0-9]+/.test(txt);
+  if (!asin && !isShort){ alert('Nu văd produsul în linkul ăsta. Deschide produsul pe amazon.com și copiază linkul din bara de adrese (cel care conține /dp/).'); return; }
   let pin = localStorage.getItem('nokPin');
-  if(!pin){ pin = (prompt('PIN pentru NOK (o singură dată pe acest browser):')||'').trim(); if(!pin) return; localStorage.setItem('nokPin',pin); }
+  if(!pin){ pin = (prompt('PIN (o singură dată pe acest browser):')||'').trim(); if(!pin) return; localStorage.setItem('nokPin',pin); }
   btn.disabled = true; btn.textContent = '...';
   try{
-    const r = await fetch('https://ntfy.sh/cozyglow-nok-9dbd83fc4789e45a',{method:'POST',body:JSON.stringify({site:host,pin:pin,href:v.orig,name:v.name,asin:v.code,pages:[...v.pages].map(short)})});
+    const r = await fetch('https://ntfy.sh/cozyglow-nok-9dbd83fc4789e45a',{method:'POST',body:JSON.stringify({action:'set',site:host,pin:pin,raw:v.raw,href:v.orig,name:v.name,newAsin:asin,newLink:txt,pages:[...v.pages].map(short)})});
     if(!r.ok) throw new Error(r.status);
-    const KEY='amzNok_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s));
-    btn.parentNode.innerHTML='<span class="ok">Trimis ✓</span> <span class="hint">se repară singur în max. 1 oră</span>';
-  }catch(e){ btn.disabled=false; btn.textContent='NOK'; alert('Nu s-a putut trimite. Încearcă din nou.'); }
+    const KEY='amzSet_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s));
+    renderAmazon(window._amz);
+  }catch(e){ btn.disabled=false; btn.textContent='Salvează'; alert('Nu s-a putut trimite. Încearcă din nou.'); }
 }
 function markOk(btn){ const KEY='amzChecked_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s)); btn.textContent='✓'; btn.disabled=true; }
 </script>
