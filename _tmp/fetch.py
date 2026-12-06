@@ -15,7 +15,8 @@ done=set(open('_tmp/done.txt').read().split()) if os.path.exists('_tmp/done.txt'
 tiles=[]
 for key,pid in lines:
     slug,n=key.split('|')
-    if slug=='HERO': out=f'glow-hero-{n}.jpg'; size=(1400,1120)
+    if slug=='CAND': os.makedirs('_tmp/cand',exist_ok=True); out=f'_tmp/cand/{n}-{pid}.jpg'; size=(1400,1120)
+    elif slug=='HERO': out=f'glow-hero-{n}.jpg'; size=(1400,1120)
     elif n=='0': out=f'{slug}.jpg'; size=(1600,1067)
     else: out=f'img/{slug}-{n}.jpg'; size=(900,600)
     tag=f'{key}={pid}'
