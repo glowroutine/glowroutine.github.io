@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Admin</title>
+<!-- Intentionat FARA Google Analytics: vizitele tale pe /admin nu se numara. -->
+<style>
+  :root{--ok:#2e7d32;--warn:#b26a00;--bad:#c62828;--mut:#777}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#f6f4f1;color:#222;font-size:15px}
+  header{padding:14px 18px;background:#fff;border-bottom:1px solid #e5e1dc;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  header b{font-size:18px}
+  nav button{border:1px solid #ccc;background:#fff;padding:7px 14px;border-radius:18px;cursor:pointer;font-size:14px}
+  nav button.on{background:#222;color:#fff;border-color:#222}
+  main{padding:16px 18px;max-width:1200px;margin:0 auto}
+  .card{background:#fff;border:1px solid #e5e1dc;border-radius:10px;padding:14px 16px;margin-bottom:16px}
+  .hint{color:var(--mut);font-size:13px}
+  iframe{display:block;width:100%;height:1500px;border:0}
+  .sum{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+  .pill{padding:8px 12px;border-radius:8px;background:#f1efec;font-weight:600}
+  .pill.ok{color:var(--ok)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top;word-break:break-all}
+  th{background:#faf9f7}
+  .bad{color:var(--bad)} .warn{color:var(--warn)} .ok{color:var(--ok)}
+  button.run{background:#222;color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+  a{color:#1a5fb4}
+  details summary{cursor:pointer;font-weight:600;margin:6px 0}
+  .bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:#222;transition:width .2s}
+</style>
+</head>
+<body>
+<header>
+  <b>Admin · <span id="siteName"></span></b>
+  <nav>
+    <button id="tabV" class="on" onclick="show('v')">Vizite</button>
+    <button id="tabA" onclick="show('a')">Audit site</button>
+  </nav>
+</header>
+<main>
+
+<section id="v">
+  <div class="card">
+    <div class="hint">Vizite reale: Google Analytics scoate automat boții cunoscuți, iar „Vizite implicate” numără doar oamenii care au stat peste 10 secunde, au văzut 2+ pagini sau au dat click. Dacă nu apare nimic mai jos, loghează-te în Chrome cu Gmail-ul tău. Raportul e partajat doar cu tine. · <a id="repLink" href="#" target="_blank" rel="noopener">deschide raportul mare</a></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <iframe id="rep" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+</section>
+
+<section id="a" style="display:none">
+  <div class="card">
+    <button class="run" onclick="runAudit()">Rulează auditul acum</button>
+    <span class="hint" id="aStatus"> Verifică toate paginile din sitemap: pagini și linkuri interne rupte (404), poze lipsă, linkuri Amazon fără tag-ul tău sau stricate.</span>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="sum" id="sum"></div>
+  </div>
+  <div id="out"></div>
+  <div class="card" id="amzCard" style="display:none">
+    <b>Produse Amazon (verificare manuală)</b>
+    <div class="hint">Amazon nu permite verificarea automată a produselor, așa că aici ai lista lor. Deschide-l pe fiecare, iar dacă produsul există și e în stoc, apasă „OK”. Bifa se ține minte în acest browser și apare cu roșu dacă e mai veche de 30 de zile.</div>
+    <div id="amzList"></div>
+  </div>
+</section>
+
+</main>
+<script>
+/* ===== CONFIG per site ===== */
+const SITES = {
+  "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C"},
+  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", report:"https://datastudio.google.com/reporting/b9fc70c1-8766-4233-b74a-8b98560b69ce/page/TlJ0C"}
+};
+const host = location.hostname.replace(/^www\./,'');
+const CFG = SITES[host] || SITES["cozysmallspace.org"];
+const OK_TAGS = [CFG.tag, "cozypinterest02-20","cozygoogle-20","cozytiktok04-20","glowpinterest06-20","glowgoogle-20"];
+document.getElementById('siteName').textContent = CFG.name;
+const rep = CFG.report;
+if (rep.indexOf('__')!==0){
+  document.getElementById('rep').src = rep.replace('/reporting/','/embed/reporting/');
+  document.getElementById('repLink').href = rep;
+} else {
+  document.getElementById('rep').outerHTML = '<p style="padding:20px">Raportul de vizite se pregătește. Până atunci vezi tab-ul „Audit site”.</p>';
+}
+function show(t){
+  document.getElementById('v').style.display = t==='v'?'':'none';
+  document.getElementById('a').style.display = t==='a'?'':'none';
+  document.getElementById('tabV').className = t==='v'?'on':'';
+  document.getElementById('tabA').className = t==='a'?'on':'';
+  if (t==='a' && !window._ran) runAudit();
+}
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = u => u.replace(location.origin,'') || '/';
+
+async function status(url){
+  try{
+    let r = await fetch(url,{method:'HEAD',cache:'no-store'});
+    if (r.status===405) r = await fetch(url,{cache:'no-store'});
+    return r.status;
+  }catch(e){ return 0; }
+}
+
+async function runAudit(){
+  window._ran = true;
+  const st = document.getElementById('aStatus'), prog = document.getElementById('prog');
+  const out = document.getElementById('out'); out.innerHTML=''; document.getElementById('sum').innerHTML='';
+  st.textContent = ' Citesc sitemap-ul...';
+  let pages = [];
+  try{
+    const xml = await (await fetch('/sitemap.xml',{cache:'no-store'})).text();
+    pages = [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m=>{
+      const u = new URL(m[1]); return location.origin + u.pathname;
+    });
+  }catch(e){ st.textContent=' Nu pot citi sitemap.xml'; return; }
+  pages = [...new Set(pages)];
+
+  const problems = [];            // {sev, page, what, url}
+  const internal = new Map();     // url -> Set(pages)
+  const amazon = new Map();       // key -> {pages:Set, text, asin, href}
+  let amzCount = 0, done = 0;
+  const total = pages.length;
+
+  for (const p of pages){
+    st.textContent = ` Verific pagina ${done+1} din ${total}...`;
+    let html = '', code = 0;
+    try{ const r = await fetch(p,{cache:'no-store'}); code = r.status; html = await r.text(); }catch(e){}
+    done++; prog.style.width = (done/total*60)+'%';
+    if (code!==200){ problems.push({sev:'bad',page:p,what:`Pagina din sitemap nu se deschide (cod ${code||'eroare'})`,url:p}); continue; }
+    const doc = new DOMParser().parseFromString(html,'text/html');
+    if (!doc.title || !doc.title.trim()) problems.push({sev:'warn',page:p,what:'Lipsește titlul paginii',url:''});
+    if (!doc.querySelector('meta[name="description"]')) problems.push({sev:'warn',page:p,what:'Lipsește meta description (SEO)',url:''});
+    if (!/G-[A-Z0-9]{6,}/.test(html)) problems.push({sev:'warn',page:p,what:'Lipsește codul Google Analytics',url:''});
+    const add = (u)=>{ if(!internal.has(u)) internal.set(u,new Set()); internal.get(u).add(p); };
+    const heads = [...doc.querySelectorAll('h2,h3')];
+    doc.querySelectorAll('a[href]').forEach(a=>{
+      const raw = a.getAttribute('href').trim();
+      if (!raw || raw.startsWith('#') || /^(mailto|tel|javascript):/i.test(raw)) return;
+      let u; try{ u = new URL(raw, p); }catch(e){ problems.push({sev:'bad',page:p,what:'Link stricat (format greșit)',url:raw}); return; }
+      if (/(^|\.)amazon\./i.test(u.hostname) || /amzn\.to$/i.test(u.hostname)){
+        amzCount++;
+        const isShort = /amzn\.to$/i.test(u.hostname);
+        const tag = u.searchParams.get('tag');
+        if (!tag && !isShort) problems.push({sev:'bad',page:p,what:'Link Amazon FĂRĂ tag-ul tău (nu primești comision)',url:u.href});
+        else if (tag && !OK_TAGS.includes(tag)) problems.push({sev:'bad',page:p,what:`Link Amazon cu tag necunoscut: ${tag}`,url:u.href});
+        const asin = (u.pathname.match(/\/(?:dp|gp\/product)\/([^\/?]+)/)||[])[1];
+        if (asin && !/^[A-Z0-9]{10}$/.test(asin)) problems.push({sev:'bad',page:p,what:`Cod produs (ASIN) greșit: ${asin}`,url:u.href});
+        if (!/\/(dp|gp\/product|s)(\/|$)/.test(u.pathname) && u.hostname.indexOf('amzn')<0) problems.push({sev:'warn',page:p,what:'Link Amazon neobișnuit (nici produs, nici căutare)',url:u.href});
+        const key = asin ? 'dp:'+asin : isShort ? 'short:'+u.pathname : 's:'+(u.searchParams.get('k')||u.pathname);
+        if(!amazon.has(key)){
+          let label = '';
+          for (const h of heads){ if (h.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING) label = h.textContent; else break; }
+          if (!label) label = a.textContent || '';
+          if (!asin && !isShort) label = 'Căutare: ' + (u.searchParams.get('k')||'').replace(/\+/g,' ');
+          amazon.set(key,{pages:new Set(),text:label.replace(/\s+/g,' ').trim().slice(0,90) || key,asin:!!(asin||isShort),href:u.href});
+        }
+        amazon.get(key).pages.add(p);
+        return;
+      }
+      if (u.origin===location.origin){ u.hash=''; u.search=''; add(u.href); }
+    });
+    doc.querySelectorAll('img[src], link[rel="stylesheet"][href], script[src], meta[property="og:image"]').forEach(el=>{
+      const raw = el.getAttribute('src')||el.getAttribute('href')||el.getAttribute('content'); if(!raw||raw.startsWith('data:')) return;
+      try{ const u = new URL(raw,p); if (u.origin===location.origin || u.hostname===host || u.hostname==='www.'+host){ add(location.origin+u.pathname); } }catch(e){}
+    });
+  }
+
+  const list = [...internal.keys()].filter(u=>!pages.includes(u));
+  let i=0, checked=0;
+  const worker = async()=>{ while(i<list.length){ const u=list[i++]; const c = await status(u); checked++;
+      if (c!==200){ for(const pg of internal.get(u)) problems.push({sev:'bad',page:pg,what:`Link/poză internă ruptă (cod ${c||'eroare'})`,url:u}); }
+      prog.style.width = (60+(checked/list.length)*40)+'%'; st.textContent=` Verific linkuri și poze: ${checked} din ${list.length}...`; } };
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  prog.style.width='100%';
+
+  const bad = problems.filter(x=>x.sev==='bad').length, warn = problems.filter(x=>x.sev==='warn').length;
+  const now = new Date().toLocaleString('ro-RO');
+  st.textContent = ` Gata (${now}). ${total} pagini, ${list.length} linkuri/poze interne, ${amzCount} linkuri Amazon verificate.`;
+  document.getElementById('sum').innerHTML =
+    `<span class="pill ${bad?'bad':'ok'}">${bad?bad+' probleme grave':'✓ Nimic grav'}</span>`+
+    `<span class="pill ${warn?'warn':'ok'}">${warn} avertismente</span>`+
+    `<span class="pill">${amazon.size} produse/căutări Amazon unice</span>`;
+  if (problems.length){
+    problems.sort((a,b)=>a.sev===b.sev?0:a.sev==='bad'?-1:1);
+    out.innerHTML = `<div class="card"><b>Ce trebuie reparat</b><table><tr><th></th><th>Problema</th><th>Pe pagina</th><th>Link</th></tr>`+
+      problems.map(x=>`<tr><td class="${x.sev}">${x.sev==='bad'?'●':'▲'}</td><td>${esc(x.what)}</td><td><a href="${esc(x.page)}" target="_blank">${esc(short(x.page))}</a></td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(short(x.url))}</a>`:''}</td></tr>`).join('')+`</table></div>`;
+  } else {
+    out.innerHTML = `<div class="card ok"><b>✓ Totul e în regulă pe partea care se poate verifica automat.</b></div>`;
+  }
+  renderAmazon(amazon);
+}
+
+function renderAmazon(amazon){
+  const KEY='amzChecked_'+host; const saved = JSON.parse(localStorage.getItem(KEY)||'{}');
+  const old = 30*864e5, now=Date.now();
+  const rows=[...amazon.entries()].sort((a,b)=>(b[1].asin-a[1].asin)||((saved[a[0]]||0)-(saved[b[0]]||0)));
+  const due = rows.filter(([k,v])=>v.asin && (!saved[k]||now-saved[k]>old)).length;
+  document.getElementById('amzCard').style.display='';
+  document.getElementById('amzList').innerHTML =
+    `<p class="${due?'warn':'ok'}"><b>${due} produse de verificat</b> (neverificate sau verificate acum peste 30 de zile). Linkurile de căutare Amazon nu expiră, deci nu trebuie verificate.</p>`+
+    `<details ${due?'open':''}><summary>Arată lista</summary><table><tr><th>Produs</th><th>Pagini</th><th>Ultima verificare</th><th></th></tr>`+
+    rows.map(([k,v])=>{ const t=saved[k]; const s = !v.asin?'<span class="hint">căutare, nu expiră</span>': t?`<span class="${now-t>old?'bad':'ok'}">${new Date(t).toLocaleDateString('ro-RO')}</span>`:'<span class="warn">niciodată</span>';
+      return `<tr><td><a href="${esc(v.href)}" target="_blank" rel="noopener">${esc(v.text)}</a></td><td>${[...v.pages].map(p=>esc(short(p))).join('<br>')}</td><td>${s}</td><td>${v.asin?`<button data-k="${esc(k)}" onclick="markOk(this)">OK</button>`:''}</td></tr>`; }).join('')+
+    `</table></details>`;
+}
+function markOk(btn){ const KEY='amzChecked_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s)); btn.textContent='✓'; btn.disabled=true; }
+</script>
+</body>
+</html>
