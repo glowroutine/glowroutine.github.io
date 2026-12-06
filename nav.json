@@ -12,47 +12,138 @@
  ],
  "ui": {
   "rooms": {
-   "en": "Shop by category"
+   "en": "Shop by category",
+   "de": "Nach Kategorie",
+   "fr": "Par catégorie",
+   "es": "Por categoría",
+   "it": "Per categoria",
+   "nl": "Per categorie",
+   "pl": "Według kategorii",
+   "sv": "Efter kategori"
   },
   "gifts": {
-   "en": "Gift Guides"
+   "en": "Gift Guides",
+   "de": "Geschenkideen",
+   "fr": "Idées cadeaux",
+   "es": "Guías de regalos",
+   "it": "Idee regalo",
+   "nl": "Cadeaugidsen",
+   "pl": "Pomysły na prezent",
+   "sv": "Presentguider"
   },
   "planner": {
-   "en": "Routine Matcher"
+   "en": "Routine Matcher",
+   "de": "Routine-Finder",
+   "fr": "Routine Matcher",
+   "es": "Buscador de rutina",
+   "it": "Trova la routine",
+   "nl": "Routinezoeker",
+   "pl": "Dobierz rutynę",
+   "sv": "Rutinmatchare"
   },
   "tips": {
-   "en": "Tips & Guides"
+   "en": "Tips & Guides",
+   "de": "Tipps & Ratgeber",
+   "fr": "Conseils et guides",
+   "es": "Consejos y guías",
+   "it": "Consigli e guide",
+   "nl": "Tips & gidsen",
+   "pl": "Porady i poradniki",
+   "sv": "Tips & guider"
   },
   "saved": {
-   "en": "Saved"
+   "en": "Saved",
+   "de": "Gespeichert",
+   "fr": "Favoris",
+   "es": "Guardados",
+   "it": "Salvati",
+   "nl": "Bewaard",
+   "pl": "Zapisane",
+   "sv": "Sparade"
   },
   "search": {
-   "en": "Search guides…"
+   "en": "Search guides…",
+   "de": "Ratgeber durchsuchen…",
+   "fr": "Rechercher un guide…",
+   "es": "Buscar guías…",
+   "it": "Cerca guide…",
+   "nl": "Zoek gidsen…",
+   "pl": "Szukaj poradników…",
+   "sv": "Sök guider…"
   },
   "none": {
-   "en": "No guide found — try another word."
+   "en": "No guide found — try another word.",
+   "de": "Kein Ratgeber gefunden – versuch ein anderes Wort.",
+   "fr": "Aucun guide trouvé, essayez un autre mot.",
+   "es": "No se encontró ninguna guía: prueba otra palabra.",
+   "it": "Nessuna guida trovata: prova un'altra parola.",
+   "nl": "Geen gids gevonden – probeer een ander woord.",
+   "pl": "Nie znaleziono poradnika – spróbuj innego słowa.",
+   "sv": "Ingen guide hittades – prova ett annat ord."
   },
   "menu": {
-   "en": "Menu"
+   "en": "Menu",
+   "de": "Menü",
+   "fr": "Menu",
+   "es": "Menú",
+   "it": "Menu",
+   "nl": "Menu",
+   "pl": "Menu",
+   "sv": "Meny"
   },
   "close": {
-   "en": "Close"
+   "en": "Close",
+   "de": "Schließen",
+   "fr": "Fermer",
+   "es": "Cerrar",
+   "it": "Chiudi",
+   "nl": "Sluiten",
+   "pl": "Zamknij",
+   "sv": "Stäng"
   },
   "promo_t": {
-   "en": "Not sure where to start?"
+   "en": "Not sure where to start?",
+   "de": "Weißt du nicht, wo du anfangen sollst?",
+   "fr": "Vous ne savez pas par où commencer ?",
+   "es": "¿No sabes por dónde empezar?",
+   "it": "Non sai da dove iniziare?",
+   "nl": "Weet je niet waar je moet beginnen?",
+   "pl": "Nie wiesz, od czego zacząć?",
+   "sv": "Vet du inte var du ska börja?"
   },
   "promo_d": {
-   "en": "Answer 4 quick questions and get a routine matched to your skin, hair and budget."
+   "en": "Answer 4 quick questions and get a routine matched to your skin, hair and budget.",
+   "de": "Beantworte 4 kurze Fragen und erhalte eine Routine passend zu Haut, Haar und Budget.",
+   "fr": "Répondez à 4 questions rapides et obtenez une routine adaptée à votre peau, vos cheveux et votre budget.",
+   "es": "Responde 4 preguntas rápidas y obtén una rutina adaptada a tu piel, tu pelo y tu presupuesto.",
+   "it": "Rispondi a 4 domande veloci e ottieni una routine su misura per pelle, capelli e budget.",
+   "nl": "Beantwoord 4 korte vragen en krijg een routine die past bij je huid, haar en budget.",
+   "pl": "Odpowiedz na 4 krótkie pytania i otrzymaj rutynę dopasowaną do skóry, włosów i budżetu.",
+   "sv": "Svara på 4 snabba frågor och få en rutin anpassad efter hud, hår och budget."
   },
   "promo_cta": {
-   "en": "Try the Routine Matcher"
+   "en": "Try the Routine Matcher",
+   "de": "Routine-Finder testen",
+   "fr": "Essayer le Routine Matcher",
+   "es": "Probar el buscador de rutina",
+   "it": "Prova il Trova la routine",
+   "nl": "Probeer de Routinezoeker",
+   "pl": "Wypróbuj Dobierz rutynę",
+   "sv": "Testa Rutinmatcharen"
   }
  },
  "groups": [
   {
    "id": "skin",
    "label": {
-    "en": "Skincare Tech"
+    "en": "Skincare Tech",
+    "de": "Hautpflege-Tech",
+    "fr": "Tech de soin",
+    "es": "Tecnología facial",
+    "it": "Tech per la pelle",
+    "nl": "Huidverzorgingstech",
+    "pl": "Technologia pielęgnacji",
+    "sv": "Hudvårdsteknik"
    },
    "icon": "sparkle",
    "items": [
@@ -66,7 +157,14 @@
   {
    "id": "hair",
    "label": {
-    "en": "Hair Care"
+    "en": "Hair Care",
+    "de": "Haarpflege",
+    "fr": "Cheveux",
+    "es": "Cuidado del cabello",
+    "it": "Capelli",
+    "nl": "Haarverzorging",
+    "pl": "Pielęgnacja włosów",
+    "sv": "Hårvård"
    },
    "icon": "hair",
    "items": [
@@ -80,7 +178,14 @@
   {
    "id": "makeup",
    "label": {
-    "en": "Makeup & Vanity"
+    "en": "Makeup & Vanity",
+    "de": "Make-up & Schminktisch",
+    "fr": "Maquillage et coiffeuse",
+    "es": "Maquillaje y tocador",
+    "it": "Trucco e toeletta",
+    "nl": "Make-up & kaptafel",
+    "pl": "Makijaż i toaletka",
+    "sv": "Smink & sminkbord"
    },
    "icon": "mirror",
    "items": [
@@ -94,7 +199,14 @@
   {
    "id": "nails",
    "label": {
-    "en": "Nail Care"
+    "en": "Nail Care",
+    "de": "Nagelpflege",
+    "fr": "Ongles",
+    "es": "Uñas",
+    "it": "Unghie",
+    "nl": "Nagelverzorging",
+    "pl": "Paznokcie",
+    "sv": "Nagelvård"
    },
    "icon": "nail",
    "items": [
@@ -106,7 +218,14 @@
   {
    "id": "bath",
    "label": {
-    "en": "Bath & Wellness"
+    "en": "Bath & Wellness",
+    "de": "Bad & Wellness",
+    "fr": "Bain et bien-être",
+    "es": "Baño y bienestar",
+    "it": "Bagno e benessere",
+    "nl": "Bad & wellness",
+    "pl": "Kąpiel i wellness",
+    "sv": "Bad & välmående"
    },
    "icon": "bath",
    "items": [
@@ -119,7 +238,14 @@
   {
    "id": "body",
    "label": {
-    "en": "Body & Smile"
+    "en": "Body & Smile",
+    "de": "Körper & Lächeln",
+    "fr": "Corps et sourire",
+    "es": "Cuerpo y sonrisa",
+    "it": "Corpo e sorriso",
+    "nl": "Lichaam & glimlach",
+    "pl": "Ciało i uśmiech",
+    "sv": "Kropp & leende"
    },
    "icon": "body",
    "items": [
@@ -131,7 +257,14 @@
   {
    "id": "gifts",
    "label": {
-    "en": "Gift Guides"
+    "en": "Gift Guides",
+    "de": "Geschenkideen",
+    "fr": "Idées cadeaux",
+    "es": "Guías de regalos",
+    "it": "Idee regalo",
+    "nl": "Cadeaugidsen",
+    "pl": "Pomysły na prezent",
+    "sv": "Presentguider"
    },
    "icon": "gift",
    "items": [
@@ -143,88 +276,284 @@
  ],
  "items": {
   "led-light-therapy-face-masks": {
-   "en": "LED light therapy masks"
+   "en": "LED light therapy masks",
+   "de": "LED-Gesichtsmasken",
+   "fr": "Masques LED",
+   "es": "Mascarillas LED",
+   "it": "Maschere LED",
+   "nl": "LED-maskers",
+   "pl": "Maski LED",
+   "sv": "LED-masker"
   },
   "microcurrent-radiofrequency-facial-devices": {
-   "en": "Microcurrent & RF devices"
+   "en": "Microcurrent & RF devices",
+   "de": "Microcurrent- & RF-Geräte",
+   "fr": "Appareils microcourant et RF",
+   "es": "Aparatos de microcorriente y RF",
+   "it": "Dispositivi microcorrente e RF",
+   "nl": "Microstroom- & RF-apparaten",
+   "pl": "Urządzenia mikroprądy i RF",
+   "sv": "Mikroström- & RF-apparater"
   },
   "facial-steamers-at-home-spa-tools": {
-   "en": "Facial steamers"
+   "en": "Facial steamers",
+   "de": "Gesichtssauna",
+   "fr": "Sauna faciaux",
+   "es": "Vaporizadores faciales",
+   "it": "Vaporizzatori viso",
+   "nl": "Gezichtsstomers",
+   "pl": "Parownice do twarzy",
+   "sv": "Ansiktsångare"
   },
   "facial-massage-gua-sha-tools": {
-   "en": "Gua sha & facial massage"
+   "en": "Gua sha & facial massage",
+   "de": "Gua Sha & Gesichtsmassage",
+   "fr": "Gua sha et massage du visage",
+   "es": "Gua sha y masaje facial",
+   "it": "Gua sha e massaggio viso",
+   "nl": "Gua sha & gezichtsmassage",
+   "pl": "Gua sha i masaż twarzy",
+   "sv": "Gua sha & ansiktsmassage"
   },
   "skincare-tech-routine-guide": {
-   "en": "Build a skincare tech routine"
+   "en": "Build a skincare tech routine",
+   "de": "Hautpflege-Tech-Routine aufbauen",
+   "fr": "Créer une routine tech de soin",
+   "es": "Crea tu rutina de tecnología facial",
+   "it": "Crea una routine tech per la pelle",
+   "nl": "Bouw een huidtech-routine",
+   "pl": "Zbuduj rutynę z technologią",
+   "sv": "Bygg en hudvårdsrutin med teknik"
   },
   "silk-pillowcases-hair-care-essentials": {
-   "en": "Silk pillowcases & overnight care"
+   "en": "Silk pillowcases & overnight care",
+   "de": "Seidenkissen & Haarpflege über Nacht",
+   "fr": "Taies en soie et soins de nuit",
+   "es": "Fundas de seda y cuidado nocturno",
+   "it": "Federe di seta e cura notturna",
+   "nl": "Zijden kussenslopen & nachtverzorging",
+   "pl": "Jedwabne poszewki i pielęgnacja na noc",
+   "sv": "Sidenörngott & nattvård"
   },
   "high-end-hair-styling-tools": {
-   "en": "High-end hair stylers"
+   "en": "High-end hair stylers",
+   "de": "Premium-Haarstyler",
+   "fr": "Appareils coiffants haut de gamme",
+   "es": "Herramientas de peinado premium",
+   "it": "Styling capelli premium",
+   "nl": "Premium haarstylers",
+   "pl": "Profesjonalne stylery",
+   "sv": "Premium-hårstylers"
   },
   "compact-hair-straighteners-travel-stylers": {
-   "en": "Travel straighteners"
+   "en": "Travel straighteners",
+   "de": "Reise-Glätteisen",
+   "fr": "Lisseurs de voyage",
+   "es": "Planchas de viaje",
+   "it": "Piastre da viaggio",
+   "nl": "Reisstijltangen",
+   "pl": "Prostownice podróżne",
+   "sv": "Reseplattång"
   },
   "scalp-care-hair-growth-tools": {
-   "en": "Scalp care & hair growth"
+   "en": "Scalp care & hair growth",
+   "de": "Kopfhautpflege & Haarwachstum",
+   "fr": "Cuir chevelu et pousse",
+   "es": "Cuero cabelludo y crecimiento",
+   "it": "Cuoio capelluto e crescita",
+   "nl": "Hoofdhuid & haargroei",
+   "pl": "Skóra głowy i porost włosów",
+   "sv": "Hårbotten & hårväxt"
   },
   "hair-heat-damage-prevention-guide": {
-   "en": "Prevent heat damage"
+   "en": "Prevent heat damage",
+   "de": "Hitzeschäden vermeiden",
+   "fr": "Éviter les dégâts de chaleur",
+   "es": "Evita el daño por calor",
+   "it": "Evita i danni da calore",
+   "nl": "Hitteschade voorkomen",
+   "pl": "Unikaj uszkodzeń termicznych",
+   "sv": "Undvik värmeskador"
   },
   "lighted-makeup-mirrors": {
-   "en": "Lighted makeup mirrors"
+   "en": "Lighted makeup mirrors",
+   "de": "Schminkspiegel mit Licht",
+   "fr": "Miroirs lumineux",
+   "es": "Espejos de maquillaje con luz",
+   "it": "Specchi trucco luminosi",
+   "nl": "Make-upspiegels met licht",
+   "pl": "Lusterka z oświetleniem",
+   "sv": "Sminkspeglar med belysning"
   },
   "makeup-jewelry-travel-organizers": {
-   "en": "Makeup & jewelry travel organizers"
+   "en": "Makeup & jewelry travel organizers",
+   "de": "Reise-Organizer für Make-up & Schmuck",
+   "fr": "Trousses maquillage et bijoux",
+   "es": "Organizadores de viaje",
+   "it": "Organizer da viaggio",
+   "nl": "Reisorganizers make-up & sieraden",
+   "pl": "Organizery podróżne",
+   "sv": "Reseorganisatörer"
   },
   "fine-jewelry-care-display-boxes": {
-   "en": "Jewelry care & display"
+   "en": "Jewelry care & display",
+   "de": "Schmuckpflege & -aufbewahrung",
+   "fr": "Soin et rangement des bijoux",
+   "es": "Cuidado y joyeros",
+   "it": "Cura e portagioie",
+   "nl": "Sieradenverzorging & -opslag",
+   "pl": "Pielęgnacja i szkatułki",
+   "sv": "Smyckesvård & förvaring"
   },
   "eyebrow-eyelash-tools": {
-   "en": "Brow & lash tools"
+   "en": "Brow & lash tools",
+   "de": "Augenbrauen & Wimpern",
+   "fr": "Sourcils et cils",
+   "es": "Cejas y pestañas",
+   "it": "Sopracciglia e ciglia",
+   "nl": "Wenkbrauwen & wimpers",
+   "pl": "Brwi i rzęsy",
+   "sv": "Bryn & fransar"
   },
   "makeup-organization-system-guide": {
-   "en": "Organize your makeup"
+   "en": "Organize your makeup",
+   "de": "Make-up organisieren",
+   "fr": "Ranger son maquillage",
+   "es": "Organiza tu maquillaje",
+   "it": "Organizza il trucco",
+   "nl": "Je make-up organiseren",
+   "pl": "Uporządkuj kosmetyki",
+   "sv": "Organisera sminket"
   },
   "uv-led-gel-nail-lamps": {
-   "en": "UV/LED gel nail lamps"
+   "en": "UV/LED gel nail lamps",
+   "de": "UV/LED-Nagellampen",
+   "fr": "Lampes UV/LED ongles",
+   "es": "Lámparas UV/LED de uñas",
+   "it": "Lampade UV/LED unghie",
+   "nl": "UV/LED-nagellampen",
+   "pl": "Lampy UV/LED do paznokci",
+   "sv": "UV/LED-nagellampor"
   },
   "electric-nail-files-manicure-drill-kits": {
-   "en": "Electric nail files"
+   "en": "Electric nail files",
+   "de": "Elektrische Nagelfeilen",
+   "fr": "Limes électriques",
+   "es": "Limas eléctricas",
+   "it": "Lime elettriche",
+   "nl": "Elektrische nagelvijlen",
+   "pl": "Frezarki do paznokci",
+   "sv": "Elektriska nagelfilar"
   },
   "press-on-nails-manicure-kits": {
-   "en": "Press-on nails & manicure kits"
+   "en": "Press-on nails & manicure kits",
+   "de": "Press-on-Nägel & Maniküre-Sets",
+   "fr": "Faux ongles et kits manucure",
+   "es": "Uñas postizas y kits de manicura",
+   "it": "Unghie press-on e kit manicure",
+   "nl": "Press-on nagels & manicuresets",
+   "pl": "Tipsy i zestawy do manicure",
+   "sv": "Lösnaglar & manikyrset"
   },
   "luxury-bath-aromatherapy-rituals": {
-   "en": "Luxury bath & aromatherapy"
+   "en": "Luxury bath & aromatherapy",
+   "de": "Luxusbad & Aromatherapie",
+   "fr": "Bain de luxe et aromathérapie",
+   "es": "Baño de lujo y aromaterapia",
+   "it": "Bagno di lusso e aromaterapia",
+   "nl": "Luxe bad & aromatherapie",
+   "pl": "Luksusowa kąpiel i aromaterapia",
+   "sv": "Lyxbad & aromaterapi"
   },
   "recovery-wellness-tech-for-women": {
-   "en": "Recovery & wellness tech"
+   "en": "Recovery & wellness tech",
+   "de": "Recovery- & Wellness-Tech",
+   "fr": "Tech récupération et bien-être",
+   "es": "Tecnología de recuperación",
+   "it": "Tech per recupero e benessere",
+   "nl": "Herstel- & wellnesstech",
+   "pl": "Sprzęt do regeneracji",
+   "sv": "Återhämtningsteknik"
   },
   "designer-perfume-organizers-atomizer-sets": {
-   "en": "Perfume organizers & atomizers"
+   "en": "Perfume organizers & atomizers",
+   "de": "Parfum-Organizer & Zerstäuber",
+   "fr": "Rangements parfum et atomiseurs",
+   "es": "Organizadores de perfume",
+   "it": "Organizer per profumi",
+   "nl": "Parfumorganizers & verstuivers",
+   "pl": "Organizery na perfumy",
+   "sv": "Parfymförvaring & sprayflaskor"
   },
   "at-home-self-care-ritual-guide": {
-   "en": "Build a self-care ritual"
+   "en": "Build a self-care ritual",
+   "de": "Selfcare-Ritual gestalten",
+   "fr": "Créer un rituel bien-être",
+   "es": "Crea un ritual de autocuidado",
+   "it": "Crea un rituale di self-care",
+   "nl": "Bouw een selfcareritueel",
+   "pl": "Stwórz rytuał self-care",
+   "sv": "Skapa en egenvårdsritual"
   },
   "body-contouring-sculpting-tech": {
-   "en": "Body contouring & sculpting"
+   "en": "Body contouring & sculpting",
+   "de": "Body Contouring & Sculpting",
+   "fr": "Remodelage du corps",
+   "es": "Moldeado corporal",
+   "it": "Modellamento del corpo",
+   "nl": "Bodycontouring",
+   "pl": "Modelowanie sylwetki",
+   "sv": "Kroppsformning"
   },
   "self-tanning-bronzing-tools": {
-   "en": "Self-tanning & bronzing"
+   "en": "Self-tanning & bronzing",
+   "de": "Selbstbräuner & Bronzing",
+   "fr": "Autobronzant",
+   "es": "Autobronceado",
+   "it": "Autoabbronzante",
+   "nl": "Zelfbruiner & bronzing",
+   "pl": "Samoopalacze",
+   "sv": "Brun utan sol"
   },
   "teeth-whitening-smile-care": {
-   "en": "Teeth whitening & smile care"
+   "en": "Teeth whitening & smile care",
+   "de": "Zahnaufhellung & Lächeln",
+   "fr": "Blanchiment des dents",
+   "es": "Blanqueamiento dental",
+   "it": "Sbiancamento denti",
+   "nl": "Tanden bleken & glimlach",
+   "pl": "Wybielanie zębów",
+   "sv": "Tandblekning & leende"
   },
   "beauty-self-care-gifts-for-her": {
-   "en": "Holiday beauty gifts"
+   "en": "Holiday beauty gifts",
+   "de": "Beauty-Geschenke zu Weihnachten",
+   "fr": "Cadeaux beauté des fêtes",
+   "es": "Regalos de belleza navideños",
+   "it": "Regali beauty per le feste",
+   "nl": "Beautycadeaus voor de feestdagen",
+   "pl": "Świąteczne prezenty beauty",
+   "sv": "Skönhetspresenter till jul"
   },
   "birthday-gifts-for-her-beauty": {
-   "en": "Birthday gifts for her"
+   "en": "Birthday gifts for her",
+   "de": "Geburtstagsgeschenke für sie",
+   "fr": "Cadeaux d'anniversaire pour elle",
+   "es": "Regalos de cumpleaños para ella",
+   "it": "Regali di compleanno per lei",
+   "nl": "Verjaardagscadeaus voor haar",
+   "pl": "Prezenty urodzinowe dla niej",
+   "sv": "Födelsedagspresenter till henne"
   },
   "valentines-day-beauty-gifts-for-her": {
-   "en": "Valentine's beauty gifts"
+   "en": "Valentine's beauty gifts",
+   "de": "Beauty-Geschenke zum Valentinstag",
+   "fr": "Cadeaux beauté Saint-Valentin",
+   "es": "Regalos de belleza San Valentín",
+   "it": "Regali beauty San Valentino",
+   "nl": "Valentijnscadeaus beauty",
+   "pl": "Prezenty beauty na walentynki",
+   "sv": "Alla hjärtans dag-presenter"
   }
  }
 }
