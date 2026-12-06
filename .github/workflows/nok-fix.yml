@@ -1,7 +1,7 @@
-name: NOK fix (produse Amazon stricate)
+name: Admin robot (linkuri Amazon directe)
 on:
   schedule:
-    - cron: "41 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Replace products marked NOK on /admin
+      - name: Resolve amzn.to + apply product links saved on /admin
         env:
           NOK_TOPIC: cozyglow-nok-9dbd83fc4789e45a
           NOK_PIN_SHA256: 7e41c34e3eeaf765e6af98aab899d2978d1aae73f48936f24b42e3465d927e25
