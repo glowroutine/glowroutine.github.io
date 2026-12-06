@@ -1,82 +1,75 @@
-"""Repara automat un produs Amazon marcat NOK din pagina /admin.
+"""Repara automat produsele Amazon marcate NOK din pagina /admin.
 
-Ruleaza din GitHub Actions cand se deschide un issue cu titlul "NOK: ...".
-Inlocuieste linkul produsului (pe toate paginile .html) cu un link de cautare
-amazon.com cu tag-ul site-ului, apoi comenteaza si inchide issue-ul.
+Butonul NOK trimite un mesaj pe ntfy.sh (topic privat). Acest script ruleaza
+din GitHub Actions in fiecare ora, citeste mesajele din ultimele 12 ore pentru
+site-ul lui, verifica PIN-ul si inlocuieste linkul produsului (pe toate paginile
+.html, cu tot cu traduceri) cu o cautare amazon.com cu tag-ul site-ului.
+Repetarea e sigura: un link deja inlocuit nu mai e gasit.
 """
-import html, json, os, pathlib, re, subprocess, sys, urllib.parse
+import hashlib, html, json, os, pathlib, re, subprocess, sys, urllib.parse, urllib.request
 
-ALLOWED = {a.strip().lower() for a in os.environ.get("NOK_ALLOWED", "").split(",") if a.strip()}
+TOPIC = os.environ["NOK_TOPIC"]
+PIN_SHA = os.environ["NOK_PIN_SHA256"]
+SITE = os.environ["SITE_HOST"]
 TAG = os.environ["SITE_TAG"]
-ev = json.load(open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8"))
-issue = ev["issue"]
-num = issue["number"]
-author = issue["user"]["login"].lower()
-title = issue.get("title") or ""
-body = issue.get("body") or ""
 
+req = urllib.request.Request(f"https://ntfy.sh/{TOPIC}/json?poll=1&since=12h",
+                             headers={"User-Agent": "nok-fix-action"})
+raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8")
 
-def gh(*args):
-    subprocess.run(["gh", *args], check=False)
-
-
-if not title.upper().startswith("NOK"):
-    sys.exit(0)
-if author not in ALLOWED:
-    print(f"Ignor issue-ul #{num}: autorul {author} nu e pe lista permisa")
-    sys.exit(0)
-
-fields = {}
-for line in body.splitlines():
-    m = re.match(r"^\s*(href|name|asin|pages)\s*:\s*(.+?)\s*$", line, re.I)
-    if m:
-        fields[m.group(1).lower()] = m.group(2)
-
-href = fields.get("href", "")
-name = fields.get("name", "").strip()
-if not href.startswith(("https://amzn.to/", "https://www.amazon.", "https://amazon.")) or not name:
-    gh("issue", "comment", str(num), "--body", "Nu am găsit `href:` și `name:` valide în issue, așa că nu am schimbat nimic.")
-    sys.exit(0)
-
-new = "https://www.amazon.com/s?k=" + urllib.parse.quote_plus(name) + "&tag=" + TAG
-variants = {href, html.escape(href, quote=True), href.replace("&", "&amp;")}
-asin = fields.get("asin", "")
-pat_asin = None
-if re.fullmatch(r"[A-Z0-9]{10}", asin or ""):
-    # orice link amazon catre acelasi produs (ex. /dp/ASIN?tag=...)
-    pat_asin = re.compile(r'href="(https://(?:www\.)?amazon\.[a-z.]+/(?:[^"]*/)?(?:dp|gp/product)/' + asin + r'[^"]*)"')
-
-changed = []
-for f in pathlib.Path(".").rglob("*.html"):
-    if any(p.startswith(".") for p in f.parts) or f.name == "admin.html":
+items = []
+for line in raw.splitlines():
+    try:
+        ev = json.loads(line)
+        msg = json.loads(ev.get("message", ""))
+    except Exception:
         continue
-    t = f.read_text(encoding="utf-8")
-    o = t
-    for v in variants:
-        t = t.replace(f'href="{v}"', f'href="{html.escape(new, quote=True)}"')
-    if pat_asin:
-        t = pat_asin.sub(f'href="{html.escape(new, quote=True)}"', t)
-    if t != o:
-        f.write_text(t, encoding="utf-8")
-        changed.append(str(f))
+    if not isinstance(msg, dict) or msg.get("site") != SITE:
+        continue
+    if hashlib.sha256(str(msg.get("pin", "")).encode()).hexdigest() != PIN_SHA:
+        print("Ignor un mesaj cu PIN gresit")
+        continue
+    href, name = str(msg.get("href", "")), str(msg.get("name", "")).strip()[:120]
+    if not name or not re.match(r"^https://(amzn\.to/|(www\.)?amazon\.[a-z.]+/)", href):
+        continue
+    items.append((href, name, str(msg.get("asin", ""))))
+
+print(f"{len(items)} mesaje NOK valide pentru {SITE}")
+files = [f for f in pathlib.Path(".").rglob("*.html")
+         if not any(p.startswith(".") for p in f.parts) and f.name != "admin.html"]
+changed, fixed = set(), []
+for href, name, asin in items:
+    new = html.escape("https://www.amazon.com/s?k=" + urllib.parse.quote_plus(name) + "&tag=" + TAG, quote=True)
+    variants = {href, html.escape(href, quote=True), href.replace("&", "&amp;")}
+    pat = None
+    if re.fullmatch(r"[A-Z0-9]{10}", asin):
+        pat = re.compile(r'href="https://(?:www\.)?amazon\.[a-z.]+/(?:[^"]*/)?(?:dp|gp/product)/' + asin + r'[^"]*"')
+    hit = False
+    for f in files:
+        t = f.read_text(encoding="utf-8")
+        o = t
+        for v in variants:
+            t = t.replace(f'href="{v}"', f'href="{new}"')
+        if pat:
+            t = pat.sub(f'href="{new}"', t)
+        if t != o:
+            f.write_text(t, encoding="utf-8")
+            changed.add(str(f))
+            hit = True
+    if hit:
+        fixed.append(name)
 
 if not changed:
-    gh("issue", "comment", str(num), "--body", f"Nu am găsit linkul `{href}` în nicio pagină (poate a fost deja înlocuit). Las issue-ul deschis.")
+    print("Nimic de schimbat")
     sys.exit(0)
 
 subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
 subprocess.run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], check=True)
-subprocess.run(["git", "add", *changed], check=True)
-subprocess.run(["git", "commit", "-m", f"NOK fix #{num}: replace '{name}' with Amazon search link"], check=True)
+subprocess.run(["git", "add", *sorted(changed)], check=True)
+subprocess.run(["git", "commit", "-m", "NOK fix: " + "; ".join(fixed)[:200]], check=True)
 for _ in range(3):
     subprocess.run(["git", "pull", "--rebase", "-q"], check=False)
     if subprocess.run(["git", "push"]).returncode == 0:
-        break
-else:
-    gh("issue", "comment", str(num), "--body", "Nu am reușit să public modificarea (push eșuat). Încearcă din nou mai târziu.")
-    sys.exit(1)
-
-msg = (f"Reparat automat ✅\n\nProdusul **{name}** a fost înlocuit cu o căutare pe Amazon (cu tag-ul tău) pe:\n"
-       + "\n".join(f"- `{c}`" for c in changed)
-       + f"\n\nLink nou: {new}\nPublicat pe site în ~1 minut.")
-gh("issue", "close", str(num), "--comment", msg)
+        print("Reparat:", fixed, "in", sorted(changed))
+        sys.exit(0)
+sys.exit(1)
