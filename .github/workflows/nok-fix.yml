@@ -1,0 +1,25 @@
+name: NOK fix (produse Amazon stricate)
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nok-fix
+  cancel-in-progress: false
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Replace products marked NOK on /admin
+        env:
+          NOK_TOPIC: cozyglow-nok-9dbd83fc4789e45a
+          NOK_PIN_SHA256: 7e41c34e3eeaf765e6af98aab899d2978d1aae73f48936f24b42e3465d927e25
+          SITE_HOST: glowroutinebeauty.com
+          SITE_TAG: glowroutine0c1-20
+        run: python .github/scripts/nok_fix.py
