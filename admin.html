@@ -40,6 +40,7 @@
   <nav>
     <button id="tabV" class="on" onclick="show('v')">Vizite</button>
     <button id="tabA" onclick="show('a')">Audit site</button>
+    <button id="tabM" onclick="show('m')">Modificări <span id="mBadge" style="display:none;background:#c62828;color:#fff;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px"></span></button>
   </nav>
 </header>
 <main>
@@ -59,6 +60,14 @@
   </div>
   <div class="card" style="padding:0;overflow:hidden">
     <iframe id="rep" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+</section>
+
+<section id="m" style="display:none">
+  <div class="card">
+    <b>Modificări recente pe site (ultimele 30 de zile)</b>
+    <div class="hint">Tot ce am adăugat sau schimbat eu pe site (articole noi, robotul SEO, design, produse), în afară de înlocuirile de linkuri Amazon (acelea sunt în „Istoric înlocuiri” din Audit). Cele noi apar cu roșu „de verificat”: deschide paginile, uită-te că arată bine, apoi apasă „Am verificat ✓”. Bifa se ține minte în acest browser.</div>
+    <div id="mList" style="margin-top:10px"><p class="hint">Se încarcă...</p></div>
   </div>
 </section>
 
@@ -108,6 +117,8 @@ if (rep.indexOf('__')!==0){
 function show(t){
   document.getElementById('v').style.display = t==='v'?'':'none';
   document.getElementById('a').style.display = t==='a'?'':'none';
+  document.getElementById('m').style.display = t==='m'?'':'none';
+  document.getElementById('tabM').className = t==='m'?'on':'';
   document.getElementById('tabV').className = t==='v'?'on':'';
   document.getElementById('tabA').className = t==='a'?'on':'';
   if (t==='a' && !window._ran) runAudit();
@@ -333,6 +344,69 @@ async function saveLink(btn){
   }catch(e){ btn.disabled=false; btn.textContent='Salvează'; alert('Nu s-a putut trimite. Încearcă din nou.'); }
 }
 function markOk(btn){ const KEY='amzChecked_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s)); btn.textContent='✓'; btn.disabled=true; }
+
+/* ===== Modificări recente (din commit-urile repo-ului; fără robotii GitHub Actions) ===== */
+const CHK_KEY='chkCommits_'+host, DET_KEY='commitFiles_'+host;
+function isBot(c){ const a=(c.author&&c.author.login)||c.commit.author.name||''; return /github-actions|\[bot\]/i.test(a) || /^Admin robot:|^Update pin feeds|^Pinterest/i.test(c.commit.message); }
+async function loadChanges(){
+  const since = new Date(Date.now()-30*864e5).toISOString();
+  let list=[];
+  try{
+    for (let pg=1; pg<=3; pg++){
+      const r = await fetch(`https://api.github.com/repos/${CFG.repo}/commits?per_page=100&page=${pg}&since=${since}`,{cache:'no-store'});
+      if(!r.ok){ if(!list.length) throw new Error(r.status); break; }
+      const a = await r.json(); list = list.concat(a); if (a.length<100) break;
+    }
+  }catch(e){ document.getElementById('mList').innerHTML='<p class="warn">Nu pot citi lista acum (GitHub limitează la 60 de cereri pe oră). Încearcă peste câteva minute.</p>'; return; }
+  const mine = list.filter(c=>!isBot(c)).slice(0,40);
+  const det = JSON.parse(localStorage.getItem(DET_KEY)||'{}');
+  for (const c of mine){
+    if (det[c.sha]) continue;
+    try{ const r = await fetch(`https://api.github.com/repos/${CFG.repo}/commits/${c.sha}`); if(!r.ok) break;
+      const d = await r.json(); det[c.sha] = (d.files||[]).map(f=>[f.status[0], f.filename]); }catch(e){ break; }
+  }
+  const keep={}; for (const c of mine) if (det[c.sha]) keep[c.sha]=det[c.sha];
+  localStorage.setItem(DET_KEY, JSON.stringify(keep));
+  window._changes = mine.map(c=>({sha:c.sha, t:Date.parse(c.commit.committer.date), msg:c.commit.message, files:keep[c.sha]||null}));
+  renderChanges();
+}
+function describe(files){
+  if(!files) return {txt:'(detaliile se încarcă la următoarea deschidere)', pages:[]};
+  const html=files.filter(f=>/\.html$/.test(f[1]) && !/^admin\.html$/.test(f[1]));
+  const added=html.filter(f=>f[0]==='a'), mod=html.filter(f=>f[0]==='m'), del=html.filter(f=>f[0]==='r');
+  const img=files.filter(f=>/\.(jpe?g|png|webp|gif|svg)$/i.test(f[1]) && f[0]==='a');
+  const code=files.filter(f=>/\.(css|js)$/.test(f[1]));
+  const other=files.filter(f=>/^\.github\//.test(f[1]) || f[1]==='admin.html');
+  const bits=[];
+  if(added.length) bits.push(`<b>${added.length===1?'Pagină nouă':added.length+' pagini noi'}</b>`);
+  if(mod.length) bits.push(`${mod.length===1?'1 pagină modificată':mod.length+' pagini modificate'}`);
+  if(del.length) bits.push(`${del.length} pagini șterse`);
+  if(img.length) bits.push(img.length===1?'1 poză nouă':`${img.length} poze noi`);
+  if(code.length) bits.push('design / funcții (CSS/JS)');
+  if(other.length && !html.length && !code.length) bits.push('roboți / pagina admin');
+  if(!bits.length) bits.push(`${files.length} fișiere tehnice`);
+  const pages=(added.length?added:mod).map(f=>f[1]);
+  const lang = f => /^(de|fr|es|it|nl|pl|sv)\//.test(f);
+  pages.sort((a,b)=>lang(a)-lang(b));
+  const adminOnly = !html.length && !code.length && !img.length && other.length===files.length;
+  return {txt:bits.join(' · '), pages, isNew:added.length>0, adminOnly};
+}
+function renderChanges(){
+  const chk = JSON.parse(localStorage.getItem(CHK_KEY)||'{}');
+  const ch = window._changes||[];
+  for (const c of ch) c.skip = describe(c.files).adminOnly;
+  const todo = ch.filter(c=>!chk[c.sha] && !c.skip).length;
+  const b=document.getElementById('mBadge'); b.textContent=todo; b.style.display=todo?'':'none';
+  if(!ch.length){ document.getElementById('mList').innerHTML='<p class="hint">Nicio modificare în ultimele 30 de zile.</p>'; return; }
+  document.getElementById('mList').innerHTML = `<p class="${todo?'bad':'ok'}"><b>${todo} de verificat</b> din ${ch.length} modificări.</p><table><tr><th style="width:130px">Data</th><th>Ce s-a schimbat</th><th style="width:150px">Stare</th></tr>`+
+    ch.map(c=>{ const d=describe(c.files); const ro=(c.msg.match(/^RO:\s*(.+)$/m)||[])[1]; const subj=c.msg.split('\n')[0].replace(/\s*\(#\d+\)$/,'');
+      const links=d.pages.slice(0,6).map(f=>`<a href="/${esc(f)}" target="_blank" rel="noopener">/${esc(f)}</a>`).join('<br>')+(d.pages.length>6?`<details><summary class="hint">+ încă ${d.pages.length-6}</summary>${d.pages.slice(6).map(f=>`<a href="/${esc(f)}" target="_blank" rel="noopener">/${esc(f)}</a>`).join('<br>')}</details>`:'');
+      return `<tr><td>${fmt(c.t)}</td><td>${ro?`<b>${esc(ro)}</b><br>`:''}${d.txt}<div class="hint">${esc(subj)}</div>${links?`<div style="margin-top:4px">${links}</div>`:''}</td><td>${c.skip?'<span class="hint">doar pagina admin / roboți, nu e nevoie</span>':chk[c.sha]?`<span class="ok">Verificat ✓ ${new Date(chk[c.sha]).toLocaleDateString('ro-RO')}</span>`:`<span class="bad">de verificat</span><br><button data-s="${c.sha}" onclick="chkChange(this)">Am verificat ✓</button>`}</td></tr>`; }).join('')+`</table>`+
+    (todo>1?`<p><button onclick="chkAll()">Marchează toate ca verificate</button></p>`:'');
+}
+function chkChange(btn){ const c=JSON.parse(localStorage.getItem(CHK_KEY)||'{}'); c[btn.dataset.s]=Date.now(); localStorage.setItem(CHK_KEY,JSON.stringify(c)); renderChanges(); }
+function chkAll(){ const c=JSON.parse(localStorage.getItem(CHK_KEY)||'{}'); for(const x of window._changes||[]) if(!c[x.sha] && !x.skip) c[x.sha]=Date.now(); localStorage.setItem(CHK_KEY,JSON.stringify(c)); renderChanges(); }
+loadChanges();
 </script>
 </body>
 </html>
