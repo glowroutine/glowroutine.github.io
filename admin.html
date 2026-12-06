@@ -28,6 +28,8 @@
   button.run{background:#222;color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:14px}
   a{color:#1a5fb4}
   details summary{cursor:pointer;font-weight:600;margin:6px 0}
+  #ranges button{border:1px solid #ccc;background:#fff;padding:7px 14px;border-radius:18px;cursor:pointer;font-size:14px}
+  #ranges button.on{background:#222;color:#fff;border-color:#222}
   .bar{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:8px}
   .bar i{display:block;height:100%;width:0;background:#222;transition:width .2s}
 </style>
@@ -45,6 +47,15 @@
 <section id="v">
   <div class="card">
     <div class="hint">Vizite reale: Google Analytics scoate automat boții cunoscuți, iar „Vizite implicate” numără doar oamenii care au stat peste 10 secunde, au văzut 2+ pagini sau au dat click. Dacă nu apare nimic mai jos, loghează-te în Chrome cu Gmail-ul tău. Raportul e partajat doar cu tine. · <a id="repLink" href="#" target="_blank" rel="noopener">deschide raportul mare</a></div>
+  </div>
+  <div class="card" id="ranges" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <b style="margin-right:4px">Perioada:</b>
+    <button data-r="azi">Azi</button>
+    <button data-r="7z">Ultimele 7 zile</button>
+    <button data-r="1l">Ultima lună</button>
+    <button data-r="3l">Ultimele 3 luni</button>
+    <button data-r="6l">Ultimele 6 luni</button>
+    <span class="hint" id="aziNote" style="display:none">„Azi” arată date parțiale: Google Analytics le adună cu o întârziere de câteva ore.</span>
   </div>
   <div class="card" style="padding:0;overflow:hidden">
     <iframe id="rep" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
@@ -71,15 +82,25 @@
 /* ===== CONFIG per site ===== */
 const SITES = {
   "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", repo:"CozySmallSpace/CozySmallSpace.github.io", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C"},
-  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", repo:"glowroutine/glowroutine.github.io", report:"https://datastudio.google.com/reporting/b9fc70c1-8766-4233-b74a-8b98560b69ce/page/TlJ0C"}
+  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", repo:"glowroutine/glowroutine.github.io", report:"https://datastudio.google.com/reporting/f3d946c4-8a3e-4aad-9941-997ec7d6e794/page/TlJ0C"}
 };
 const host = location.hostname.replace(/^www\./,'');
 const CFG = SITES[host] || SITES["cozysmallspace.org"];
 const OK_TAGS = [CFG.tag, "cozypinterest02-20","cozygoogle-20","cozytiktok04-20","glowpinterest06-20","glowgoogle-20"];
 document.getElementById('siteName').textContent = CFG.name;
 const rep = CFG.report;
+/* Fiecare perioadă e o pagină separată în raportul Data Studio (aceeași pentru ambele rapoarte). */
+const RANGE_PAGES = {azi:"p_8vovodzy9d", "7z":"p_nep7eezy9d", "1l":"TlJ0C", "3l":"p_ycn49ezy9d", "6l":"p_1lardgzy9d"};
+function setRange(r){
+  if(!RANGE_PAGES[r]) r = "1l";
+  localStorage.setItem('admRange', r);
+  document.getElementById('rep').src = rep.replace('/reporting/','/embed/reporting/').replace(/\/page\/[^\/?]+/, '/page/'+RANGE_PAGES[r]);
+  document.querySelectorAll('#ranges button').forEach(b=>b.className = b.dataset.r===r ? 'on' : '');
+  document.getElementById('aziNote').style.display = r==='azi' ? '' : 'none';
+}
 if (rep.indexOf('__')!==0){
-  document.getElementById('rep').src = rep.replace('/reporting/','/embed/reporting/');
+  document.querySelectorAll('#ranges button').forEach(b=>b.onclick=()=>setRange(b.dataset.r));
+  setRange(localStorage.getItem('admRange') || '1l');
   document.getElementById('repLink').href = rep;
 } else {
   document.getElementById('rep').outerHTML = '<p style="padding:20px">Raportul de vizite se pregătește. Până atunci vezi tab-ul „Audit site”.</p>';
