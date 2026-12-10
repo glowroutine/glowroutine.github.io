@@ -39,7 +39,7 @@ TO_GLOW = {
  'gift_desc': {'en': 'Our sister site GlowRoutine has a gift guide with LED masks, silk pillowcases, premium hair tools and spa sets, in three price tiers.',
                'de': 'Auf unserer Schwesterseite GlowRoutine findest du einen Geschenkratgeber mit LED-Masken, Seidenkissen, Premium-Haartools und Spa-Sets in drei Preisklassen (auf Englisch).',
                'fr': 'Notre site partenaire GlowRoutine propose un guide cadeaux avec masques LED, taies en soie, appareils coiffants premium et coffrets spa, en trois gammes de prix (en anglais).'},
- 'gift_cta': {'en': 'See the beauty gift guide', 'de': 'Zum Beauty-Geschenkratgeber', 'fr': 'Voir le guide cadeaux beauté'},
+ 'gift_cta': {'en': 'See the beauty gift guides', 'de': 'Zu den Beauty-Geschenkideen', 'fr': 'Voir les guides cadeaux beauté'},
  'img': '/sister-glow.jpg',
  'alt': {'en': 'Woman doing her skincare routine by a sunny window', 'de': 'Frau bei ihrer Hautpflege an einem sonnigen Fenster', 'fr': 'Femme faisant sa routine de soin près d\'une fenêtre ensoleillée', 'es': 'Mujer haciendo su rutina de cuidado junto a una ventana soleada', 'it': 'Donna che fa la skincare vicino a una finestra soleggiata', 'nl': 'Vrouw die haar huidverzorging doet bij een zonnig raam', 'pl': 'Kobieta pielęgnująca skórę przy słonecznym oknie', 'sv': 'Kvinna som gör sin hudvård vid ett soligt fönster'},
  'base': GLOW,
@@ -66,8 +66,8 @@ TO_COZY = {
           'sv': 'Förvaring, möbler, belysning och mysiga uppgraderingar för lägenheter och små rum, lika ärligt researchade som våra skönhetsval.'},
  'cta': {'en': 'Visit CozySmallSpace', 'de': 'Zu CozySmallSpace', 'fr': 'Découvrir CozySmallSpace', 'es': 'Visitar CozySmallSpace', 'it': 'Visita CozySmallSpace', 'nl': 'Naar CozySmallSpace', 'pl': 'Odwiedź CozySmallSpace', 'sv': 'Besök CozySmallSpace'},
  'gift_title': {'en': 'Need a gift for the home too?'},
- 'gift_desc': {'en': 'Our sister site CozySmallSpace has cozy home and housewarming gift ideas for renters and small apartments, in three price tiers.'},
- 'gift_cta': {'en': 'See the home gift guide'},
+ 'gift_desc': {'en': "Our sister site CozySmallSpace has cozy holiday, housewarming and Valentine's gift ideas for renters and small apartments, in three price tiers."},
+ 'gift_cta': {'en': 'See the home gift guides'},
  'img': '/sister-cozy.jpg',
  'alt': {'en': 'Warm bedroom corner with a glowing rattan lamp', 'de': 'Gemütliche Schlafzimmerecke mit leuchtender Rattanlampe', 'fr': 'Coin chambre chaleureux avec une lampe en rotin allumée', 'es': 'Rincón de dormitorio acogedor con una lámpara de ratán encendida', 'it': 'Angolo camera accogliente con una lampada in rattan accesa', 'nl': 'Warme slaapkamerhoek met een brandende rotan lamp', 'pl': 'Przytulny kącik sypialni ze świecącą rattanową lampą', 'sv': 'Mysigt sovrumshörn med en tänd rottinglampa'},
  'base': COZY,
@@ -75,19 +75,23 @@ TO_COZY = {
 
 # Gift guide pairs: page here -> matching gift guide on the sister site
 GIFTS_COZY = {  # on Cozy
- 'gifts-for-renters-small-apartments': 'beauty-self-care-gifts-for-her',
- 'housewarming-gifts-small-apartments': 'beauty-self-care-gifts-for-her',
+ 'gift-guides': 'gift-guides',
+ 'de/geschenkideen': 'gift-guides',
+ 'fr/idees-cadeaux': 'gift-guides',
+ 'gifts-for-renters-small-apartments': 'gift-guides',
+ 'housewarming-gifts-small-apartments': 'gift-guides',
  'valentines-day-gifts-cozy-home': 'valentines-day-beauty-gifts-for-her',
- 'de/geschenke-fuer-mieter-kleine-wohnung': 'beauty-self-care-gifts-for-her',
- 'de/geschenke-zum-einzug': 'beauty-self-care-gifts-for-her',
+ 'de/geschenke-fuer-mieter-kleine-wohnung': 'gift-guides',
+ 'de/geschenke-zum-einzug': 'gift-guides',
  'de/valentinstag-geschenke-gemuetlich': 'valentines-day-beauty-gifts-for-her',
- 'fr/idees-cadeaux-petit-appartement': 'beauty-self-care-gifts-for-her',
- 'fr/cadeaux-pendaison-cremaillere': 'beauty-self-care-gifts-for-her',
+ 'fr/idees-cadeaux-petit-appartement': 'gift-guides',
+ 'fr/cadeaux-pendaison-cremaillere': 'gift-guides',
  'fr/cadeaux-saint-valentin-cocooning': 'valentines-day-beauty-gifts-for-her',
 }
 GIFTS_GLOW = {  # on Glow
- 'beauty-self-care-gifts-for-her': 'housewarming-gifts-small-apartments',
- 'birthday-gifts-for-her-beauty': 'gifts-for-renters-small-apartments',
+ 'gift-guides': 'gift-guides',
+ 'beauty-self-care-gifts-for-her': 'gift-guides',
+ 'birthday-gifts-for-her-beauty': 'gift-guides',
  'valentines-day-beauty-gifts-for-her': 'valentines-day-gifts-cozy-home',
 }
 
