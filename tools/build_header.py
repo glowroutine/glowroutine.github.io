@@ -14,12 +14,14 @@ The "Build header" GitHub Action runs it on every push to main that touches .htm
 import glob, html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sister_card
+import gift_hub
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 NAV = json.load(open('nav.json', encoding='utf-8'))
 LANGS = NAV['languages']
 UI = NAV['ui']
+gift_hub.build_hubs(NAV)
 SKIP = {'admin.html', 'google82cf9b3036b46b17.html'}
 CSS_VER = '20'
 JS_TAG = '<script src="/header.js?v=1" defer></script>'
@@ -60,6 +62,7 @@ for L in LANGS[1:]:
         m = re.search(r'hreflang="en" href="https://glowroutinebeauty\.com/([^"]*?)(?:\.html)?"', s)
         if m and m.group(1) and not m.group(1).endswith('/'):
             TR.setdefault(L, {})[m.group(1)] = '/' + f
+GIFT_PAGES = gift_hub.all_gift_paths(NAV, TR)
 EN_EXISTS = {f[:-5] for f in os.listdir('.') if f.endswith('.html')}
 
 def link(slug, lang):
@@ -77,7 +80,8 @@ def en_mark(fallback):
 
 def build(lang, lang_switch, current):
     home = '/' if lang == 'en' else f'/{lang}/'
-    gift_href, gift_fb = link('beauty-self-care-gifts-for-her', lang)
+    gift_href, gift_fb = link(gift_hub.HUB[sister_card.site()]['en'], lang)
+    gift_cur = ' aria-current="page"' if current in GIFT_PAGES else ''
     groups_html = []
     for g in NAV['groups']:
         lis = []
@@ -106,7 +110,7 @@ def build(lang, lang_switch, current):
     <a href="{home}" class="logo hdr-logo"><span class="hdr-mark">{svg("sparkle")}</span>GlowRoutine</a>
     <nav class="hdr-nav" aria-label="Main">
       <button type="button" class="hdr-link hdr-mega-btn" aria-expanded="false" aria-controls="hdr-mega">{esc(t("rooms", lang))}{svg("chev", "hdr-chev")}</button>
-      <a class="hdr-link" href="{esc(gift_href)}"{cur(gift_href)}>{esc(t("gifts", lang))}</a>
+      <a class="hdr-link" href="{esc(gift_href)}"{gift_cur}>{esc(t("gifts", lang))}</a>
       <a class="hdr-link" href="{planner}"{cur(planner)}>{esc(t("planner", lang))}</a>
       <a class="hdr-link" href="{tips}"{cur(tips)}>{esc(t("tips", lang))}</a>
     </nav>
@@ -174,6 +178,7 @@ def main():
         new = s[:m.start()] + build(lang, lang_switch, current) + s[m.end():]
         new = re.sub(r'(href="/?style\.css)\?v=\d+', rf'\1?v={CSS_VER}', new)
         new = sister_card.apply(new, lang, f)
+        new = gift_hub.apply(new, lang, f, NAV, TR)
         if 'src="/header.js' not in new:
             new = new.replace('</body>', JS_TAG + '\n</body>', 1)
         if new != s:

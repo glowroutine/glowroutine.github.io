@@ -12,6 +12,7 @@ Also: hreflang on English + translated pages, sitemap entries, Open Graph locale
 import glob, html, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sister_card
+import gift_hub
 from i18n_core import ATTR_RE, norm, translatable, iter_parts, body_region
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -95,6 +96,7 @@ def build_page(L, p):
     cfg = LANGS[L]
     src = open(f'{p}.html', encoding='utf-8').read()
     src = sister_card.strip(src)  # card is added per language by build_header.py
+    src = gift_hub.STRIP_RE.sub('\n', src)  # gift-guides strip is added by build_header.py
     head, body = src[:src.index('</head>')], src[src.index('</head>'):]
     title = tr(L, re.search(r'<title>(.*?)</title>', head, re.S).group(1))
     desc = tr(L, re.search(r'<meta name="description" content="([^"]*)"', head).group(1))

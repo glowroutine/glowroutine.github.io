@@ -7,7 +7,7 @@ on:
     paths:
       - "**.html"
       - "nav.json"
-      - "tools/build_header.py"
+      - "tools/**"
   workflow_dispatch:
 permissions:
   contents: write
