@@ -14,6 +14,8 @@ Run from the repo root:  python tools/optimize_perf.py
 """
 import os
 import re
+import json
+import hashlib
 import sys
 from urllib.parse import urlsplit
 
@@ -32,6 +34,12 @@ SIZES_DEFAULT = "(max-width: 900px) 100vw, 760px"
 SIZES_SMALL = "(max-width: 600px) 100vw, 400px"
 
 _variant_cache = {}
+MANIFEST = os.path.join(ROOT, OUT_DIR, "manifest.json")
+try:
+    with open(MANIFEST) as _f:
+        manifest = json.load(_f)
+except Exception:
+    manifest = {}
 stats = {"webp_new": 0, "img": 0, "lazy": 0, "bg": 0, "font": 0, "nav": 0, "pages": 0}
 
 
@@ -65,6 +73,9 @@ def variants(rel):
     src_file = os.path.join(ROOT, rel)
     base = os.path.splitext(rel)[0]
     out = []
+    with open(src_file, "rb") as _f:
+        digest = hashlib.sha1(_f.read()).hexdigest()
+    fresh = manifest.get(rel) != digest
     try:
         with Image.open(src_file) as im:
             ow, oh = im.size
@@ -73,7 +84,7 @@ def variants(rel):
             for w in widths:
                 dest_rel = f"{OUT_DIR}/{base}-{w}.webp"
                 dest = os.path.join(ROOT, dest_rel)
-                if not os.path.isfile(dest) or os.path.getmtime(dest) < os.path.getmtime(src_file):
+                if fresh or not os.path.isfile(dest):
                     os.makedirs(os.path.dirname(dest), exist_ok=True)
                     img = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
                     if w != ow:
@@ -81,6 +92,7 @@ def variants(rel):
                     img.save(dest, "WEBP", quality=QUALITY, method=6)
                     stats["webp_new"] += 1
                 out.append(("/" + dest_rel, w))
+        manifest[rel] = digest
     except Exception as e:  # unreadable image: leave the tag alone
         print("skip", rel, e, file=sys.stderr)
         out = []
@@ -154,10 +166,15 @@ def fix_bg(m, page_dir):
     return f'data-bg="{url}" data-bgset="{bgset}"' + style
 
 
-FONT_RE = re.compile(r'<link rel="stylesheet" href="(https://fonts\.googleapis\.com/css2\?[^"]+)">')
+FONT_RE = re.compile(r'(?<!<noscript>)<link rel="stylesheet" href="(https://fonts\.googleapis\.com/css2\?[^"]+)">')
+# repairs an earlier bug that nested the <noscript> fallback repeatedly
+FONT_NEST_RE = re.compile(r'(?:<link rel="preload" as="style" href="(https://fonts\.googleapis\.com/css2\?[^"]+)" onload="[^"]*"><noscript>)+'
+                          r'<link rel="stylesheet" href="\1"></noscript>(?:</noscript>)*')
 
 
 def fix_fonts(html):
+    html = FONT_NEST_RE.sub(lambda m: (f'<link rel="preload" as="style" href="{m.group(1)}" onload="this.onload=null;this.rel=\'stylesheet\'">'
+                                       f'<noscript><link rel="stylesheet" href="{m.group(1)}"></noscript>'), html)
     def rep(m):
         stats["font"] += 1
         href = m.group(1)
@@ -217,6 +234,9 @@ def main():
         for fn in filenames:
             if fn.endswith(".html"):
                 process(os.path.join(dirpath, fn))
+    os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
+    with open(MANIFEST, "w") as f:
+        json.dump(manifest, f, indent=0, sort_keys=True)
     print("optimize_perf:", stats)
 
 
