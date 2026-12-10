@@ -8,7 +8,8 @@
   "uv-led-gel-nail-lamps": "lampada-uv-led-unghie",
   "high-end-hair-styling-tools": "strumenti-styling-capelli-premium",
   "microcurrent-radiofrequency-facial-devices": "dispositivi-microcorrente-radiofrequenza",
-  "teeth-whitening-smile-care": "sbiancamento-denti-casa"
+  "teeth-whitening-smile-care": "sbiancamento-denti-casa",
+  "routine-matcher": "trova-routine-bellezza"
  },
  "home": "Home",
  "strings": {
@@ -539,6 +540,34 @@
   "Clear": "Cancella",
   "Compare picks": "Confronta i prodotti",
   "selected": "selezionati",
-  "Best for:": "Ideale per:"
+  "Best for:": "Ideale per:",
+  "Smart Routine Matcher — Get a Personalized Beauty Routine — GlowRoutine": "Trova la routine intelligente – la tua beauty routine personalizzata – GlowRoutine",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation.": "Rispondi a 4 domande veloci su obiettivo, budget e se ti servono prodotti da viaggio: ricevi un piano di routine personalizzato.",
+  "Free tool": "Strumento gratuito",
+  "Smart Routine Matcher": "Trova la routine intelligente",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation, not a generic list.": "Rispondi a 4 domande veloci su obiettivo, budget e se ti servono prodotti da viaggio: ricevi un piano di routine personalizzato, non una lista generica.",
+  "What's your main focus right now?": "Su cosa vuoi concentrarti adesso?",
+  "Pick the area you want to build your routine around.": "Scegli l'area attorno a cui costruire la tua routine.",
+  "Next →": "Avanti →",
+  "Home routine, or need it travel-friendly?": "Routine a casa o adatta ai viaggi?",
+  "This changes what we recommend — travel picks are compact and TSA-friendly.": "Cambia i nostri consigli: le scelte da viaggio sono compatte e adatte al bagaglio a mano.",
+  "Home routine": "Routine a casa",
+  "Needs to travel well": "Deve viaggiare bene",
+  "← Back": "← Indietro",
+  "What matters most to you?": "Cosa conta di più per te?",
+  "Pick up to 2 priorities — we'll build your plan around these first.": "Scegli fino a 2 priorità: costruiremo il piano partendo da queste.",
+  "What's your budget?": "Qual è il tuo budget?",
+  "Drag to set your total budget — your plan updates instantly.": "Trascina per impostare il budget totale: il piano si aggiorna subito.",
+  "USD total": "USD in totale",
+  "From one quick upgrade ($20) to a full routine refresh ($600+).": "Da un piccolo upgrade (20 $) a una routine tutta nuova (600 $+).",
+  "See my plan →": "Vedi il mio piano →",
+  "Your personalized routine plan": "La tua routine personalizzata",
+  "Matched to your focus, your budget, and whether it needs to travel.": "Su misura per il tuo obiettivo, il tuo budget e i tuoi viaggi.",
+  "Suggested budget split": "Ripartizione del budget suggerita",
+  "A starting point — adjust as real prices vary by pick.": "Un punto di partenza: i prezzi reali variano a seconda del modello.",
+  "Adjust my answers": "Modifica le risposte",
+  "Save as PDF": "Salva come PDF",
+  "Save / share this plan": "Salva / condividi il piano",
+  "Gift Guides": "Idee regalo"
  }
 }

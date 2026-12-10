@@ -135,7 +135,7 @@ def build_page(L, p):
             extra.append(ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": html.unescape(re.sub('<[^>]+>', '', q)),
                  "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub('<[^>]+>', '', ans))}} for q, ans in qs]}))
-        extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc, "image": [img],
+        if p != 'routine-matcher': extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc, "image": [img],
                          "datePublished": "2026-12-06", "dateModified": "2026-12-06", "inLanguage": L,
                          "author": {"@type": "Organization", "name": "GlowRoutine", "url": f"{SITE}/about.html"},
                          "publisher": {"@type": "Organization", "name": "GlowRoutine", "url": f"{SITE}/"}, "mainEntityOfPage": url_l(L, p)}))

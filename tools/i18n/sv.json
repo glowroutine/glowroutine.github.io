@@ -8,7 +8,8 @@
   "uv-led-gel-nail-lamps": "uv-led-nagellampa",
   "high-end-hair-styling-tools": "premium-harstylingverktyg",
   "microcurrent-radiofrequency-facial-devices": "mikrostrom-radiofrekvens-apparater",
-  "teeth-whitening-smile-care": "tandblekning-hemma"
+  "teeth-whitening-smile-care": "tandblekning-hemma",
+  "routine-matcher": "skonhetsrutin-matcharen"
  },
  "home": "Hem",
  "strings": {
@@ -539,6 +540,34 @@
   "Clear": "Rensa",
   "Compare picks": "Jämför produkter",
   "selected": "valda",
-  "Best for:": "Bäst för:"
+  "Best for:": "Bäst för:",
+  "Smart Routine Matcher — Get a Personalized Beauty Routine — GlowRoutine": "Smart rutinmatchare – din personliga skönhetsrutin – GlowRoutine",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation.": "Svara på 4 snabba frågor om ditt fokus, din budget och om det ska funka på resan – få en personlig rutinplan.",
+  "Free tool": "Gratis verktyg",
+  "Smart Routine Matcher": "Smart rutinmatchare",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation, not a generic list.": "Svara på 4 snabba frågor om ditt fokus, din budget och om det ska funka på resan – få en personlig rutinplan, inte en standardlista.",
+  "What's your main focus right now?": "Vad vill du fokusera på just nu?",
+  "Pick the area you want to build your routine around.": "Välj området du vill bygga din rutin kring.",
+  "Next →": "Nästa →",
+  "Home routine, or need it travel-friendly?": "Rutin hemma eller resvänlig?",
+  "This changes what we recommend — travel picks are compact and TSA-friendly.": "Det ändrar våra tips – resval är kompakta och funkar i handbagaget.",
+  "Home routine": "Rutin hemma",
+  "Needs to travel well": "Ska funka på resan",
+  "← Back": "← Tillbaka",
+  "What matters most to you?": "Vad är viktigast för dig?",
+  "Pick up to 2 priorities — we'll build your plan around these first.": "Välj upp till 2 prioriteringar – vi bygger din plan kring dem först.",
+  "What's your budget?": "Vad är din budget?",
+  "Drag to set your total budget — your plan updates instantly.": "Dra för att ställa in din totala budget – planen uppdateras direkt.",
+  "USD total": "USD totalt",
+  "From one quick upgrade ($20) to a full routine refresh ($600+).": "Från en snabb uppgradering (20 $) till en helt ny rutin (600 $+).",
+  "See my plan →": "Visa min plan →",
+  "Your personalized routine plan": "Din personliga rutin",
+  "Matched to your focus, your budget, and whether it needs to travel.": "Anpassad efter ditt fokus, din budget och om det ska med på resan.",
+  "Suggested budget split": "Föreslagen budgetfördelning",
+  "A starting point — adjust as real prices vary by pick.": "En startpunkt – verkliga priser varierar mellan modeller.",
+  "Adjust my answers": "Ändra mina svar",
+  "Save as PDF": "Spara som PDF",
+  "Save / share this plan": "Spara / dela planen",
+  "Gift Guides": "Presentguider"
  }
 }

@@ -28,6 +28,15 @@
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap"></noscript>
 <link rel="stylesheet" href="style.css?v=20">
 <link rel="canonical" href="https://glowroutinebeauty.com/routine-matcher.html">
+<link rel="alternate" hreflang="en" href="https://glowroutinebeauty.com/routine-matcher.html">
+<link rel="alternate" hreflang="de" href="https://glowroutinebeauty.com/de/beauty-routine-finder.html">
+<link rel="alternate" hreflang="es" href="https://glowroutinebeauty.com/es/buscador-rutina-belleza.html">
+<link rel="alternate" hreflang="fr" href="https://glowroutinebeauty.com/fr/createur-routine-beaute.html">
+<link rel="alternate" hreflang="it" href="https://glowroutinebeauty.com/it/trova-routine-bellezza.html">
+<link rel="alternate" hreflang="nl" href="https://glowroutinebeauty.com/nl/beautyroutine-zoeker.html">
+<link rel="alternate" hreflang="pl" href="https://glowroutinebeauty.com/pl/dobierz-rutyne-pielegnacyjna.html">
+<link rel="alternate" hreflang="sv" href="https://glowroutinebeauty.com/sv/skonhetsrutin-matcharen.html">
+<link rel="alternate" hreflang="x-default" href="https://glowroutinebeauty.com/routine-matcher.html">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -48,6 +57,26 @@
   ]
 }
 </script>
+<style id="planner-v2-css">
+.plan-media{position:relative}
+.plan-step{position:absolute;top:10px;left:10px;background:#fff;color:var(--ink,#2b2620);font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.plan-step.is-over{background:#fbeee6;color:#8a4a2a}
+.pp-list{border-top:1px solid var(--line,#ece5dc);margin:2px 0 12px;padding-top:10px}
+.pp-head{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--muted,#7a6f66);margin:0 0 8px}
+.pp-item{padding:10px 0;border-bottom:1px dashed var(--line,#ece5dc)}
+.pp-item:last-child{border-bottom:0}
+.pp-item .pp-name{font-size:14px;font-weight:600;line-height:1.35;margin:0 0 4px;color:var(--ink,#2b2620)}
+.pp-tier{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef4ea;color:#3f6b35;margin-bottom:4px}
+.pp-tier.t1{background:#f3efe6;color:#7a5a1e}.pp-tier.t2{background:#f6e9ef;color:#8e3a5c}
+.pp-best{font-size:12.5px;color:var(--muted,#7a6f66);margin:2px 0 8px;line-height:1.45}
+.pp-item .buy-row{margin:4px 0 0}
+.plan-card .pp-item .buy-btn{padding:8px 16px;font-size:13px}
+.plan-guide-link{font-size:13.5px;font-weight:600;color:var(--accent,#b8623c);text-decoration:none;margin-top:auto}
+.plan-guide-link:hover{text-decoration:underline}
+.bd-note{margin-top:10px}
+.plan-card .plan-price{flex-grow:0}
+@media print{.pp-item .buy-row,.plan-guide-link{display:none}}
+</style>
 </head>
 <body>
 
@@ -67,7 +96,7 @@
     <div class="hdr-actions">
       <button type="button" class="hdr-icon hdr-search-btn" aria-label="Search guides…"><svg class="hdr-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <a class="hdr-icon hdr-saved" href="/favorites.html" aria-label="Saved" title="Saved"><svg class="hdr-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="hdr-count" hidden></span></a>
-      <details class="lang-switch"><summary aria-label="Language">&#127760; EN &#9662;</summary><div class="lang-switch-menu"><a href="/routine-matcher.html" hreflang="en" lang="en" aria-current="true">English<span>EN</span></a><a href="/de/" hreflang="de" lang="de">Deutsch<span>DE</span></a><a href="/fr/" hreflang="fr" lang="fr">Français<span>FR</span></a><a href="/es/" hreflang="es" lang="es">Español<span>ES</span></a><a href="/it/" hreflang="it" lang="it">Italiano<span>IT</span></a><a href="/nl/" hreflang="nl" lang="nl">Nederlands<span>NL</span></a><a href="/pl/" hreflang="pl" lang="pl">Polski<span>PL</span></a><a href="/sv/" hreflang="sv" lang="sv">Svenska<span>SV</span></a></div></details>
+      <details class="lang-switch"><summary aria-label="Language">&#127760; EN &#9662;</summary><div class="lang-switch-menu"><a href="/routine-matcher.html" hreflang="en" lang="en" aria-current="true">English<span>EN</span></a><a href="/de/beauty-routine-finder.html" hreflang="de" lang="de">Deutsch<span>DE</span></a><a href="/fr/createur-routine-beaute.html" hreflang="fr" lang="fr">Français<span>FR</span></a><a href="/es/buscador-rutina-belleza.html" hreflang="es" lang="es">Español<span>ES</span></a><a href="/it/trova-routine-bellezza.html" hreflang="it" lang="it">Italiano<span>IT</span></a><a href="/nl/beautyroutine-zoeker.html" hreflang="nl" lang="nl">Nederlands<span>NL</span></a><a href="/pl/dobierz-rutyne-pielegnacyjna.html" hreflang="pl" lang="pl">Polski<span>PL</span></a><a href="/sv/skonhetsrutin-matcharen.html" hreflang="sv" lang="sv">Svenska<span>SV</span></a></div></details>
       <button type="button" class="hdr-icon hdr-burger" aria-label="Menu" aria-expanded="false" aria-controls="hdr-mega" data-close="Close"><svg class="hdr-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
@@ -260,8 +289,10 @@
   </div>
 </footer>
 
-<script src="planner-data.js?v=2"></script>
-<script src="interactive.js?v=12"></script>
+<script src="/planner-data.js?v=3"></script>
+<script src="/planner-products.js?v=1"></script>
+<script>/* translated pages: load that language's planner texts, guide links and picks */(function(){var l=(document.documentElement.lang||'en').slice(0,2);if(l!=='en')document.write('<script src="/'+l+'/planner-local.js?v=1"><\/script>');})();</script>
+<script src="/interactive.js?v=12"></script>
 <script>
 (function(){
   var btn = document.querySelector('.nav-dropdown-btn');
@@ -300,31 +331,37 @@
   var state = { concern:null, travel:null, priorities:[], budget:150 };
   var currentStep = 1;
   var MAX_PRIORITIES = 2;
+  var LANG = (document.documentElement.lang || 'en').slice(0,2);
 
   var wizardView = document.getElementById('wizard-view');
   var resultsView = document.getElementById('results-view');
 
-  /* ---- Step 1: concern ---- */
-  var gridConcern = document.getElementById('grid-concern');
+  function ev(name, params){
+    try { if (typeof gtag === 'function'){ params = params || {}; params.planner_lang = LANG; gtag('event', name, params); } } catch(e){}
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* ---- Step 1: focus area ---- */
+  var gridRoom = document.getElementById('grid-concern');
   PLANNER_CONCERNS.forEach(function(r){
     var el = document.createElement('div');
     el.className = 'option-card';
     el.dataset.value = r.key;
-    el.innerHTML = '<span class="opt-icon">'+r.icon+'</span>'+r.label;
+    el.innerHTML = '<span class="opt-icon">'+r.icon+'</span>'+esc(PT(r.label));
     el.addEventListener('click', function(){
-      Array.prototype.forEach.call(gridConcern.children, function(c){ c.classList.remove('selected'); });
+      Array.prototype.forEach.call(gridRoom.children, function(c){ c.classList.remove('selected'); });
       el.classList.add('selected');
       state.concern = r.key;
       document.getElementById('btn-next-1').disabled = false;
     });
-    gridConcern.appendChild(el);
+    gridRoom.appendChild(el);
   });
 
-  /* ---- Step 2: travel ---- */
-  var gridTravel = document.getElementById('grid-travel');
-  Array.prototype.forEach.call(gridTravel.children, function(el){
+  /* ---- Step 2: home or travel ---- */
+  var gridRenter = document.getElementById('grid-travel');
+  Array.prototype.forEach.call(gridRenter.children, function(el){
     el.addEventListener('click', function(){
-      Array.prototype.forEach.call(gridTravel.children, function(c){ c.classList.remove('selected'); });
+      Array.prototype.forEach.call(gridRenter.children, function(c){ c.classList.remove('selected'); });
       el.classList.add('selected');
       state.travel = el.dataset.value === '1';
       document.getElementById('btn-next-2').disabled = false;
@@ -337,7 +374,7 @@
     var el = document.createElement('div');
     el.className = 'option-card';
     el.dataset.value = p.key;
-    el.innerHTML = '<span class="opt-icon">'+p.icon+'</span>'+p.label;
+    el.innerHTML = '<span class="opt-icon">'+p.icon+'</span>'+esc(PT(p.label));
     el.addEventListener('click', function(){
       var idx = state.priorities.indexOf(p.key);
       if (idx !== -1){
@@ -360,13 +397,18 @@
   /* ---- Step 4: budget ---- */
   var slider = document.getElementById('budget-slider');
   var budgetNum = document.getElementById('budget-num');
+  var rerenderTimer = null;
   slider.addEventListener('input', function(){
     state.budget = parseInt(slider.value,10);
     budgetNum.textContent = state.budget;
-    if (resultsView.classList.contains('active')) renderResults();
+    if (resultsView.classList.contains('active')){
+      clearTimeout(rerenderTimer);
+      rerenderTimer = setTimeout(function(){ renderResults(); updateUrl(); }, 120);
+    }
   });
 
   /* ---- Navigation ---- */
+  var started = false;
   function showStep(n){
     currentStep = n;
     document.querySelectorAll('.planner-step').forEach(function(s){
@@ -376,9 +418,14 @@
       s.classList.toggle('done', parseInt(s.dataset.step,10) <= n);
     });
   }
-  document.getElementById('btn-next-1').addEventListener('click', function(){ showStep(2); });
-  document.getElementById('btn-next-2').addEventListener('click', function(){ showStep(3); });
-  document.getElementById('btn-next-3').addEventListener('click', function(){ showStep(4); });
+  function next(n){
+    if (!started){ started = true; ev('planner_start'); }
+    ev('planner_step', { step: n });
+    showStep(n);
+  }
+  document.getElementById('btn-next-1').addEventListener('click', function(){ next(2); });
+  document.getElementById('btn-next-2').addEventListener('click', function(){ next(3); });
+  document.getElementById('btn-next-3').addEventListener('click', function(){ next(4); });
   document.querySelectorAll('[data-back]').forEach(function(b){
     b.addEventListener('click', function(){ showStep(parseInt(b.dataset.back,10)); });
   });
@@ -388,53 +435,92 @@
     renderResults();
     window.scrollTo({top:0, behavior:'smooth'});
     updateUrl();
+    ev('planner_complete', { concern: state.concern, travel: state.travel ? 'yes' : 'no', priorities: state.priorities.join(','), budget: state.budget });
   });
   document.getElementById('btn-adjust').addEventListener('click', function(){
     resultsView.classList.remove('active');
     wizardView.style.display = 'block';
+    showStep(1);
     window.scrollTo({top:0, behavior:'smooth'});
+    ev('planner_adjust');
   });
   document.getElementById('btn-print').addEventListener('click', function(){
+    ev('planner_pdf');
     window.print();
   });
 
   /* ---- Results rendering ---- */
+  var TIERS = ['Budget','Mid-range','Premium'];
+  function guideText(x, t){
+    /* translated page linking to an English-only guide: say so */
+    if (window.PLANNER_T && !(window.PLANNER_LINKS && PLANNER_LINKS[x.cat.slug])) return t.replace(/\s*→$/, '') + ' (EN) →';
+    return t;
+  }
   function renderResults(){
     var picks = plannerBuildPlan(state);
 
     var chipsEl = document.getElementById('results-chips');
     chipsEl.innerHTML =
-      '<span>' + (PLANNER_CONCERN_LABEL[state.concern] || 'Your routine') + '</span>' +
-      '<span>' + (state.travel ? 'Travel-friendly picks' : 'Home routine') + '</span>' +
-      '<span>$' + state.budget + ' budget</span>' +
-      (state.priorities.length ? state.priorities.map(function(p){ return '<span>'+PLANNER_PRIORITY_LABEL[p]+'</span>'; }).join('') : '');
+      '<span>' + esc(PT(PLANNER_CONCERN_LABEL[state.concern] || 'Your routine')) + '</span>' +
+      '<span>' + esc(PT(state.travel ? 'Travel-friendly picks' : 'Home routine')) + '</span>' +
+      '<span>' + esc(PT('${n} budget', {n: state.budget})) + '</span>' +
+      state.priorities.map(function(p){ return '<span>'+esc(PT(PLANNER_PRIORITY_LABEL[p]))+'</span>'; }).join('');
 
     var barsEl = document.getElementById('budget-bars');
-    barsEl.innerHTML = picks.map(function(x){
+    barsEl.innerHTML = picks.filter(function(x){ return !x.over; }).map(function(x){
       var pct = Math.max(6, Math.round((x.alloc / state.budget) * 100));
       return '<div class="bd-row">' +
-        '<div class="bd-row-label"><span class="name">'+x.cat.title+'</span><span class="amount">~$'+x.alloc+'</span></div>' +
+        '<div class="bd-row-label"><span class="name">'+x.step+'. '+esc(PT(x.cat.title))+'</span><span class="amount">~$'+x.alloc+'</span></div>' +
         '<div class="bd-track"><div class="bd-fill" style="width:'+pct+'%"></div></div>' +
       '</div>';
-    }).join('');
+    }).join('') +
+    (picks.leftover >= 25 ? '<p class="bd-sub bd-note">'+esc(PT('~${n} left over for extras or a nicer version of one pick.', {n: picks.leftover}))+'</p>' : '') +
+    (picks.some(function(x){ return x.over; }) ? '<p class="bd-sub bd-note">'+esc(PT('Some of your priorities start above this budget. We still show the best match below so you can compare.'))+'</p>' : '');
 
     var gridEl = document.getElementById('plan-grid');
     gridEl.innerHTML = picks.map(function(x){
       var chips = plannerReasonChips(x, state);
-      var savings = plannerSavingsNote(x);
+      var all = (window.PLANNER_PRODUCTS_LOCAL && PLANNER_PRODUCTS_LOCAL[x.cat.slug]) || (window.PLANNER_PRODUCTS && PLANNER_PRODUCTS[x.cat.slug]) || [];
+      var prods = plannerPickProducts(x, 2);
+      var localProds = !window.PLANNER_T || (window.PLANNER_PRODUCTS_LOCAL && PLANNER_PRODUCTS_LOCAL[x.cat.slug]);
+      var guide = plannerGuideUrl(x.cat.slug);
+      var stepLabel = x.over ? PT('Worth saving for') : (x.step === 1 ? PT('Step {n} · Start here', {n:1}) : PT('Step {n}', {n:x.step}));
       return '<div class="plan-card" data-slug="'+x.cat.slug+'">' +
-        '<img src="'+x.cat.img+'" alt="'+x.cat.title+'" loading="lazy" decoding="async">' +
+        '<div class="plan-media"><img src="'+x.cat.img+'" alt="'+esc(PT(x.cat.title))+'" loading="lazy" decoding="async"><span class="plan-step'+(x.over?' is-over':'')+'">'+esc(stepLabel)+'</span></div>' +
         '<div class="plan-card-body">' +
-          '<div class="plan-card-head"><h4>'+x.cat.title+'</h4><span class="plan-tag tag-'+x.cat.tag+'">'+x.cat.group+'</span></div>' +
-          '<div class="plan-chips">' + chips.map(function(c){ return '<span class="plan-chip">'+c+'</span>'; }).join('') + '</div>' +
-          '<p class="plan-price">Typical range: <strong>$'+x.cat.price[0]+'–$'+x.cat.price[1]+'</strong> · suggested ~$'+x.alloc+' from your budget</p>' +
-          (savings ? '<p class="plan-price" style="font-size:12px;">'+savings+'</p>' : '') +
-          '<a class="buy-btn" href="'+x.cat.slug+'.html">See picks →</a>' +
+          '<div class="plan-card-head"><h4>'+esc(PT(x.cat.title))+'</h4><span class="plan-tag tag-'+x.cat.tag+'">'+esc(PT(x.cat.group))+'</span></div>' +
+          '<div class="plan-chips">' + chips.map(function(c){ return '<span class="plan-chip">'+esc(c)+'</span>'; }).join('') + '</div>' +
+          '<p class="plan-price">'+esc(PT('Typical range:'))+' <strong>$'+x.cat.price[0]+'–$'+x.cat.price[1]+'</strong>' +
+            (x.over ? '' : ' · '+esc(PT('suggested ~${n} from your budget', {n:x.alloc}))) + '</p>' +
+          (prods.length ? '<div class="pp-list"><p class="pp-head">'+esc(PT('Our picks for you'))+'</p>' + prods.map(function(p){
+            return '<div class="pp-item">' +
+              '<div class="prod-title pp-name">'+esc(p.n)+'</div>' +
+              '<span class="pp-tier t'+p.t+'">'+esc(PT(TIERS[p.t]))+'</span>' +
+              (p.b && localProds ? '<p class="pp-best">'+esc(PT('Best for:'))+' '+esc(p.b)+'</p>' : '') +
+              '<div class="buy-row"><a class="buy-btn" href="'+esc(p.u)+'" target="_blank" rel="nofollow sponsored noopener" data-step="'+x.step+'">'+esc(PT('Check price on Amazon →'))+'</a></div>' +
+            '</div>';
+          }).join('') + '</div>' : '') +
+          '<a class="plan-guide-link" href="'+guide+'">'+esc(guideText(x, all.length > prods.length ? PT('Compare all {n} picks in the guide →', {n: all.length}) : PT('Read the full guide →')))+'</a>' +
         '</div>' +
       '</div>';
     }).join('');
-    if (window.GlowTools) window.GlowTools.initChecklistForGrid(gridEl);
+    if (window.GlowTools) window.GlowTools.initChecklistForGrid(gridEl); else if (window.CozyTools) window.CozyTools.initChecklistForGrid(gridEl);
+    gridEl.querySelectorAll('.plan-check-wrap').forEach(function(w){
+      var t = w.lastChild; if (t && t.nodeType === 3) t.nodeValue = PT('Already got this');
+    });
   }
+
+  /* ---- Click tracking inside the plan ---- */
+  document.getElementById('plan-grid').addEventListener('click', function(e){
+    var a = e.target.closest('a'); if (!a) return;
+    var card = a.closest('.plan-card'); var slug = card ? card.getAttribute('data-slug') : '';
+    if (a.classList.contains('buy-btn')){
+      var nameEl = a.closest('.pp-item') && a.closest('.pp-item').querySelector('.pp-name');
+      ev('planner_product_click', { item_name: nameEl ? nameEl.textContent : '', category: slug, step: parseInt(a.getAttribute('data-step'),10) || 0, concern: state.concern, budget: state.budget });
+    } else if (a.classList.contains('plan-guide-link')){
+      ev('planner_guide_click', { category: slug, concern: state.concern });
+    }
+  });
 
   /* ---- Save / share via URL ---- */
   function updateUrl(){
@@ -450,14 +536,19 @@
   document.getElementById('btn-save').addEventListener('click', function(){
     var url = updateUrl();
     var confirmEl = document.getElementById('save-confirm');
+    ev('planner_share');
+    if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)){
+      navigator.share({ title: document.title, url: url }).catch(function(){});
+      return;
+    }
     if (navigator.clipboard){
       navigator.clipboard.writeText(url).then(function(){
-        confirmEl.textContent = 'Link copied — save it or come back anytime to check your plan.';
+        confirmEl.textContent = PT('Link copied — save it or send it to a friend.');
       }).catch(function(){
-        confirmEl.textContent = 'Your plan link: ' + url;
+        confirmEl.textContent = PT('Your plan link:') + ' ' + url;
       });
     } else {
-      confirmEl.textContent = 'Your plan link: ' + url;
+      confirmEl.textContent = PT('Your plan link:') + ' ' + url;
     }
   });
 
@@ -465,27 +556,30 @@
   (function restoreFromUrl(){
     var params = new URLSearchParams(window.location.search);
     if (!params.has('concern')) return;
-    var concern = params.get('concern');
-    if (!PLANNER_CONCERN_LABEL[concern]) return;
-    state.concern = concern;
+    var room = params.get('concern');
+    if (!PLANNER_CONCERN_LABEL[room]) return;
+    state.concern = room;
     state.travel = params.get('travel') === '1';
     state.priorities = (params.get('pri') || '').split(',').filter(function(p){ return PLANNER_PRIORITY_LABEL[p]; }).slice(0,MAX_PRIORITIES);
-    state.budget = parseInt(params.get('budget'),10) || 150;
+    state.budget = Math.min(600, Math.max(20, parseInt(params.get('budget'),10) || 150));
 
-    var concernEl = gridConcern.querySelector('[data-value="'+concern+'"]');
-    if (concernEl) concernEl.classList.add('selected');
-    var travelEl = gridTravel.querySelector('[data-value="'+(state.travel?'1':'0')+'"]');
-    if (travelEl) travelEl.classList.add('selected');
+    var roomEl = gridRoom.querySelector('[data-value="'+room+'"]');
+    if (roomEl) roomEl.classList.add('selected');
+    var renterEl = gridRenter.querySelector('[data-value="'+(state.travel?'1':'0')+'"]');
+    if (renterEl) renterEl.classList.add('selected');
     state.priorities.forEach(function(p){
       var el = gridPriority.querySelector('[data-value="'+p+'"]');
       if (el) el.classList.add('selected');
     });
+    ['btn-next-1','btn-next-2'].forEach(function(id){ document.getElementById(id).disabled = false; });
+    document.getElementById('btn-next-3').disabled = state.priorities.length === 0;
     slider.value = state.budget;
     budgetNum.textContent = state.budget;
 
     wizardView.style.display = 'none';
     resultsView.classList.add('active');
     renderResults();
+    ev('planner_open_shared', { concern: state.concern });
   })();
 
   showStep(1);

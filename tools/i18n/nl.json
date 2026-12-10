@@ -8,7 +8,8 @@
   "uv-led-gel-nail-lamps": "uv-led-nagellamp",
   "high-end-hair-styling-tools": "premium-haarstylingtools",
   "microcurrent-radiofrequency-facial-devices": "microstroom-radiofrequentie-apparaten",
-  "teeth-whitening-smile-care": "tanden-bleken-thuis"
+  "teeth-whitening-smile-care": "tanden-bleken-thuis",
+  "routine-matcher": "beautyroutine-zoeker"
  },
  "home": "Home",
  "strings": {
@@ -539,6 +540,34 @@
   "Clear": "Wissen",
   "Compare picks": "Vergelijk producten",
   "selected": "geselecteerd",
-  "Best for:": "Het beste voor:"
+  "Best for:": "Het beste voor:",
+  "Smart Routine Matcher — Get a Personalized Beauty Routine — GlowRoutine": "Slimme routinezoeker – jouw persoonlijke beautyroutine – GlowRoutine",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation.": "Beantwoord 4 korte vragen over je focus, je budget en of het mee op reis moet – en krijg een persoonlijk routineplan.",
+  "Free tool": "Gratis tool",
+  "Smart Routine Matcher": "Slimme routinezoeker",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation, not a generic list.": "Beantwoord 4 korte vragen over je focus, je budget en of het mee op reis moet – en krijg een persoonlijk routineplan in plaats van een standaardlijst.",
+  "What's your main focus right now?": "Waar wil je je nu op richten?",
+  "Pick the area you want to build your routine around.": "Kies het gebied waar je je routine omheen wilt bouwen.",
+  "Next →": "Volgende →",
+  "Home routine, or need it travel-friendly?": "Routine thuis of reisvriendelijk?",
+  "This changes what we recommend — travel picks are compact and TSA-friendly.": "Dit verandert ons advies – reiskeuzes zijn compact en geschikt voor handbagage.",
+  "Home routine": "Routine thuis",
+  "Needs to travel well": "Moet makkelijk mee op reis",
+  "← Back": "← Terug",
+  "What matters most to you?": "Wat vind je het belangrijkst?",
+  "Pick up to 2 priorities — we'll build your plan around these first.": "Kies maximaal 2 prioriteiten – je plan wordt eerst daaromheen gebouwd.",
+  "What's your budget?": "Wat is je budget?",
+  "Drag to set your total budget — your plan updates instantly.": "Sleep om je totale budget in te stellen – je plan past zich meteen aan.",
+  "USD total": "USD totaal",
+  "From one quick upgrade ($20) to a full routine refresh ($600+).": "Van één snelle upgrade ($20) tot een complete nieuwe routine ($600+).",
+  "See my plan →": "Toon mijn plan →",
+  "Your personalized routine plan": "Jouw persoonlijke routine",
+  "Matched to your focus, your budget, and whether it needs to travel.": "Afgestemd op je focus, je budget en of het mee op reis moet.",
+  "Suggested budget split": "Voorgestelde budgetverdeling",
+  "A starting point — adjust as real prices vary by pick.": "Een startpunt – echte prijzen verschillen per model.",
+  "Adjust my answers": "Antwoorden aanpassen",
+  "Save as PDF": "Opslaan als pdf",
+  "Save / share this plan": "Plan opslaan / delen",
+  "Gift Guides": "Cadeaugidsen"
  }
 }
