@@ -40,6 +40,7 @@
   <nav>
     <button id="tabV" class="on" onclick="show('v')">Vizite</button>
     <button id="tabA" onclick="show('a')">Audit site</button>
+    <button id="tabC" onclick="show('c')">Clicuri</button>
     <button id="tabM" onclick="show('m')">Modificări <span id="mBadge" style="display:none;background:#c62828;color:#fff;border-radius:9px;padding:0 6px;font-size:12px;margin-left:4px"></span></button>
   </nav>
 </header>
@@ -60,6 +61,16 @@
   </div>
   <div class="card" style="padding:0;overflow:hidden">
     <iframe id="rep" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </div>
+</section>
+
+<section id="c" style="display:none">
+  <div class="card">
+    <b>Ce apasă vizitatorii</b>
+    <div class="hint">Tabelul din stânga arată de câte ori s-a dat click pe Amazon și cât au folosit oamenii planificatorul (deschis, început, terminat, click pe produse). Tabelul din dreapta arată de pe ce pagini s-a dat click pe Amazon. Perioada se schimbă din căsuța cu date din raport (implicit ultimele 28 de zile). Clicurile pe linkurile spre planificator se numără de pe 11 decembrie 2026, iar pașii din planificator tot de atunci. Datele apar cu câteva ore întârziere. Îți vezi și propriile clicuri, așa că nu da click pe Amazon de test dacă vrei cifre curate. · <a id="clkLink" href="#" target="_blank" rel="noopener">deschide raportul mare</a></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <iframe id="clk" allowfullscreen sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox" style="height:900px"></iframe>
   </div>
 </section>
 
@@ -90,8 +101,8 @@
 <script>
 /* ===== CONFIG per site ===== */
 const SITES = {
-  "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", repo:"CozySmallSpace/CozySmallSpace.github.io", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C"},
-  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", repo:"glowroutine/glowroutine.github.io", report:"https://datastudio.google.com/reporting/f3d946c4-8a3e-4aad-9941-997ec7d6e794/page/TlJ0C"}
+  "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", repo:"CozySmallSpace/CozySmallSpace.github.io", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C", clicks:"p_r5yo11r49d"},
+  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", repo:"glowroutine/glowroutine.github.io", report:"https://datastudio.google.com/reporting/f3d946c4-8a3e-4aad-9941-997ec7d6e794/page/TlJ0C", clicks:"p_6loirms49d"}
 };
 const host = location.hostname.replace(/^www\./,'');
 const CFG = SITES[host] || SITES["cozysmallspace.org"];
@@ -118,6 +129,14 @@ function show(t){
   document.getElementById('v').style.display = t==='v'?'':'none';
   document.getElementById('a').style.display = t==='a'?'':'none';
   document.getElementById('m').style.display = t==='m'?'':'none';
+  document.getElementById('c').style.display = t==='c'?'':'none';
+  document.getElementById('tabC').className = t==='c'?'on':'';
+  if (t==='c' && !window._clk){
+    window._clk = true;
+    const u = rep.replace(/\/page\/[^\/?]+/, '/page/'+CFG.clicks);
+    document.getElementById('clk').src = u.replace('/reporting/','/embed/reporting/');
+    document.getElementById('clkLink').href = u;
+  }
   document.getElementById('tabM').className = t==='m'?'on':'';
   document.getElementById('tabV').className = t==='v'?'on':'';
   document.getElementById('tabA').className = t==='a'?'on':'';

@@ -548,3 +548,16 @@
     }
   }, true);
 })();
+
+/* Clicks on links that open the Space Planner / Routine Matcher -> GA4 event planner_open (shown in /admin "Clicuri"). */
+(function(){
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || !/(space-planner|routine-matcher)\.html/.test(a.getAttribute('href') || '')) return;
+    if (/(space-planner|routine-matcher)\.html/.test(location.pathname)) return;
+    var where = a.closest('header,nav') ? 'menu' : (a.closest('footer') ? 'footer' : 'page');
+    if (typeof window.gtag === 'function'){
+      window.gtag('event', 'planner_open', { link_place: where, from_page: location.pathname });
+    }
+  }, true);
+})();
