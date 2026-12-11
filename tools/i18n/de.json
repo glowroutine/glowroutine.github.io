@@ -8,7 +8,8 @@
   "uv-led-gel-nail-lamps": "uv-led-nagellampe",
   "high-end-hair-styling-tools": "premium-haarstyling-geraete",
   "microcurrent-radiofrequency-facial-devices": "microcurrent-radiofrequenz-geraete",
-  "teeth-whitening-smile-care": "zahnaufhellung-zuhause"
+  "teeth-whitening-smile-care": "zahnaufhellung-zuhause",
+  "routine-matcher": "beauty-routine-finder"
  },
  "home": "Startseite",
  "strings": {
@@ -539,6 +540,34 @@
   "Clear": "Leeren",
   "Compare picks": "Produkte vergleichen",
   "selected": "ausgewählt",
-  "Best for:": "Ideal für:"
+  "Best for:": "Ideal für:",
+  "Smart Routine Matcher — Get a Personalized Beauty Routine — GlowRoutine": "Smarter Routine-Finder – deine persönliche Beauty-Routine – GlowRoutine",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation.": "Beantworte 4 kurze Fragen zu deinem Fokus, deinem Budget und ob es reisetauglich sein soll – und erhalte einen persönlichen Routine-Plan.",
+  "Free tool": "Kostenloses Tool",
+  "Smart Routine Matcher": "Smarter Routine-Finder",
+  "Answer 4 quick questions about your focus, your budget and whether you need travel-friendly picks — get a personalized routine plan matched to your situation, not a generic list.": "Beantworte 4 kurze Fragen zu deinem Fokus, deinem Budget und ob es reisetauglich sein soll – und erhalte einen persönlichen Routine-Plan statt einer Standardliste.",
+  "What's your main focus right now?": "Worauf liegt dein Fokus gerade?",
+  "Pick the area you want to build your routine around.": "Wähle den Bereich, um den deine Routine aufgebaut werden soll.",
+  "Next →": "Weiter →",
+  "Home routine, or need it travel-friendly?": "Routine zu Hause oder reisetauglich?",
+  "This changes what we recommend — travel picks are compact and TSA-friendly.": "Das ändert unsere Empfehlungen – Reise-Tipps sind kompakt und handgepäcktauglich.",
+  "Home routine": "Routine zu Hause",
+  "Needs to travel well": "Muss gut mitreisen",
+  "← Back": "← Zurück",
+  "What matters most to you?": "Was ist dir am wichtigsten?",
+  "Pick up to 2 priorities — we'll build your plan around these first.": "Wähle bis zu 2 Prioritäten – dein Plan baut zuerst darauf auf.",
+  "What's your budget?": "Wie hoch ist dein Budget?",
+  "Drag to set your total budget — your plan updates instantly.": "Schieb den Regler auf dein Gesamtbudget – der Plan passt sich sofort an.",
+  "USD total": "USD gesamt",
+  "From one quick upgrade ($20) to a full routine refresh ($600+).": "Von einem schnellen Upgrade (20 $) bis zur kompletten neuen Routine (600 $+).",
+  "See my plan →": "Meinen Plan zeigen →",
+  "Your personalized routine plan": "Dein persönlicher Routine-Plan",
+  "Matched to your focus, your budget, and whether it needs to travel.": "Abgestimmt auf deinen Fokus, dein Budget und ob es reisetauglich sein soll.",
+  "Suggested budget split": "Vorgeschlagene Budgetaufteilung",
+  "A starting point — adjust as real prices vary by pick.": "Ein Startpunkt – echte Preise variieren je nach Modell.",
+  "Adjust my answers": "Antworten ändern",
+  "Save as PDF": "Als PDF speichern",
+  "Save / share this plan": "Plan speichern / teilen",
+  "Gift Guides": "Geschenkideen"
  }
 }

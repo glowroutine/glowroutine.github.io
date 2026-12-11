@@ -4,67 +4,88 @@
 var PLANNER_CATEGORIES = [
   { slug:"led-light-therapy-face-masks", title:"LED Light Therapy Face Masks", group:"Skincare Tech", tag:"skincare",
     concern:["skincare"], context:["home"], priority:["results","relaxation"], price:[120,280],
-    img:"led-light-therapy-face-masks.jpg" },
+    cluster:"facedevice",
+    img:"/led-light-therapy-face-masks.jpg" },
   { slug:"facial-steamers-at-home-spa-tools", title:"Facial Steamers & At-Home Spa Tools", group:"Skincare Tech", tag:"skincare",
     concern:["skincare"], context:["home"], priority:["relaxation","results"], price:[40,120],
-    img:"facial-steamers-at-home-spa-tools.jpg" },
+    cluster:"",
+    img:"/facial-steamers-at-home-spa-tools.jpg" },
   { slug:"microcurrent-radiofrequency-facial-devices", title:"Microcurrent & Radiofrequency Facial Devices", group:"Skincare Tech", tag:"skincare",
     concern:["skincare"], context:["home"], priority:["results"], price:[150,350],
-    img:"microcurrent-radiofrequency-facial-devices.jpg" },
+    cluster:"facedevice",
+    img:"/microcurrent-radiofrequency-facial-devices.jpg" },
   { slug:"silk-pillowcases-hair-care-essentials", title:"Silk Pillowcases & Hair Care Essentials", group:"Hair Care", tag:"haircare",
     concern:["hair"], context:["home"], priority:["protection","convenience"], price:[20,60],
-    img:"silk-pillowcases-hair-care-essentials.jpg" },
+    cluster:"",
+    img:"/silk-pillowcases-hair-care-essentials.jpg" },
   { slug:"compact-hair-straighteners-travel-stylers", title:"Compact Hair Straighteners & Travel Stylers", group:"Hair Care", tag:"haircare",
     concern:["hair"], context:["home","travel"], priority:["convenience"], price:[30,80],
-    img:"compact-hair-straighteners-travel-stylers.jpg" },
+    cluster:"hairtool",
+    img:"/compact-hair-straighteners-travel-stylers.jpg" },
   { slug:"high-end-hair-styling-tools", title:"High-End Hair Styling Tools", group:"Hair Care", tag:"haircare",
     concern:["hair"], context:["home"], priority:["results","luxury"], price:[120,300],
-    img:"high-end-hair-styling-tools.jpg" },
+    cluster:"hairtool",
+    img:"/high-end-hair-styling-tools.jpg" },
   { slug:"lighted-makeup-mirrors", title:"Lighted Makeup Mirrors", group:"Makeup & Vanity", tag:"makeup",
     concern:["makeup"], context:["home"], priority:["organization","convenience"], price:[40,110],
-    img:"lighted-makeup-mirrors.jpg" },
+    cluster:"",
+    img:"/lighted-makeup-mirrors.jpg" },
   { slug:"makeup-jewelry-travel-organizers", title:"Makeup & Jewelry Travel Organizers", group:"Makeup & Vanity", tag:"makeup",
     concern:["makeup"], context:["home","travel"], priority:["organization","convenience"], price:[20,55],
-    img:"makeup-jewelry-travel-organizers.jpg" },
+    cluster:"",
+    img:"/makeup-jewelry-travel-organizers.jpg" },
   { slug:"fine-jewelry-care-display-boxes", title:"Fine Jewelry Care & Display Boxes", group:"Makeup & Vanity", tag:"makeup",
     concern:["makeup"], context:["home"], priority:["organization","luxury"], price:[30,90],
-    img:"fine-jewelry-care-display-boxes.jpg" },
+    cluster:"",
+    img:"/fine-jewelry-care-display-boxes.jpg" },
   { slug:"luxury-bath-aromatherapy-rituals", title:"Luxury Bath & Aromatherapy Rituals", group:"Bath & Wellness", tag:"bath",
     concern:["bath"], context:["home"], priority:["relaxation","luxury"], price:[25,70],
-    img:"luxury-bath-aromatherapy-rituals.jpg" },
+    cluster:"",
+    img:"/luxury-bath-aromatherapy-rituals.jpg" },
   { slug:"recovery-wellness-tech-for-women", title:"Recovery & Wellness Tech for Women", group:"Bath & Wellness", tag:"bath",
     concern:["bath"], context:["home"], priority:["relaxation","results"], price:[60,180],
-    img:"recovery-wellness-tech-for-women.jpg" },
+    cluster:"",
+    img:"/recovery-wellness-tech-for-women.jpg" },
   { slug:"designer-perfume-organizers-atomizer-sets", title:"Designer Perfume Organizers & Atomizer Sets", group:"Bath & Wellness", tag:"bath",
     concern:["bath"], context:["home","travel"], priority:["organization","luxury"], price:[20,60],
-    img:"designer-perfume-organizers-atomizer-sets.jpg" },
+    cluster:"",
+    img:"/designer-perfume-organizers-atomizer-sets.jpg" },
   { slug:"uv-led-gel-nail-lamps", title:"UV/LED Gel Nail Lamps & Curing Tools", group:"Nail Care", tag:"nails",
     concern:["nails"], context:["home"], priority:["results","convenience"], price:[15,60],
+    cluster:"",
     img:"https://images.unsplash.com/photo-1763987300719-fd27c51a3227?w=600&q=80&auto=format&fit=crop" },
   { slug:"electric-nail-files-manicure-drill-kits", title:"Electric Nail Files & Manicure Drill Kits", group:"Nail Care", tag:"nails",
     concern:["nails"], context:["home","travel"], priority:["convenience","results"], price:[15,45],
+    cluster:"",
     img:"https://images.unsplash.com/photo-1457972729786-0411a3b2b626?w=600&q=80&auto=format&fit=crop" },
   { slug:"press-on-nails-manicure-kits", title:"Press-On Nails & At-Home Manicure Kits", group:"Nail Care", tag:"nails",
     concern:["nails"], context:["home","travel"], priority:["convenience","organization"], price:[10,35],
+    cluster:"",
     img:"https://images.unsplash.com/photo-1655370865452-269cef0b1b85?w=600&q=80&auto=format&fit=crop" },
   { slug:"body-contouring-sculpting-tech", title:"Body Contouring & Sculpting Tech", group:"Body Contouring & Sculpting", tag:"bodycontour",
     concern:["bodycontour"], context:["home"], priority:["results","luxury"], price:[26,65],
-    img:"body-contouring-sculpting-tech.jpg" },
+    cluster:"",
+    img:"/body-contouring-sculpting-tech.jpg" },
   { slug:"teeth-whitening-smile-care", title:"Teeth Whitening & Smile Care", group:"Teeth Whitening & Smile", tag:"smile",
     concern:["smile"], context:["home"], priority:["results","convenience"], price:[15,100],
-    img:"teeth-whitening-smile-care.jpg" },
+    cluster:"",
+    img:"/teeth-whitening-smile-care.jpg" },
   { slug:"scalp-care-hair-growth-tools", title:"Scalp Care & Hair Growth Tools", group:"Scalp & Hair Growth", tag:"scalp",
     concern:["scalp"], context:["home","travel"], priority:["results","relaxation"], price:[7,499],
-    img:"scalp-care-hair-growth-tools.jpg" },
+    cluster:"",
+    img:"/scalp-care-hair-growth-tools.jpg" },
   { slug:"eyebrow-eyelash-tools", title:"Eyebrow & Eyelash Tools", group:"Brows & Lashes", tag:"brows",
     concern:["brows"], context:["home","travel"], priority:["results","convenience"], price:[8,36],
-    img:"eyebrow-eyelash-tools.jpg" },
+    cluster:"",
+    img:"/eyebrow-eyelash-tools.jpg" },
   { slug:"self-tanning-bronzing-tools", title:"Self-Tanning & Bronzing Tools", group:"Self-Tanning", tag:"tanning",
     concern:["tanning"], context:["home"], priority:["convenience","results"], price:[5,90],
-    img:"self-tanning-bronzing-tools.jpg" },
+    cluster:"",
+    img:"/self-tanning-bronzing-tools.jpg" },
   { slug:"facial-massage-gua-sha-tools", title:"Facial Massage & Gua Sha Tools", group:"Facial Massage", tag:"facialmassage",
     concern:["facialmassage"], context:["home","travel"], priority:["relaxation","results"], price:[8,180],
-    img:"facial-massage-gua-sha-tools.jpg" }
+    cluster:"",
+    img:"/facial-massage-gua-sha-tools.jpg" }
 ];
 
 var PLANNER_CONCERNS = [
@@ -90,79 +111,119 @@ var PLANNER_PRIORITIES = [
   { key:"luxury", label:"Elevated / gift-worthy", icon:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" > <path d="M12 7v14" /> <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" /> <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" /> <rect x="3" y="7" rx="1" /> </svg>' }
 ];
 
+/* Areas that work well together in one routine ("pairs well with") */
+var PLANNER_RELATED = {
+  skincare:["facialmassage"], facialmassage:["skincare"], hair:["scalp"], scalp:["hair"],
+  makeup:["brows","nails"], brows:["makeup"], nails:["makeup"], bath:["bodycontour","facialmassage"],
+  bodycontour:["tanning","bath"], tanning:["bodycontour"], smile:["makeup"]
+};
+
 var PLANNER_CONCERN_LABEL = {};
 PLANNER_CONCERNS.forEach(function(r){ PLANNER_CONCERN_LABEL[r.key] = r.label; });
 var PLANNER_PRIORITY_LABEL = {};
 PLANNER_PRIORITIES.forEach(function(p){ PLANNER_PRIORITY_LABEL[p.key] = p.label; });
 
+/* ---- Translation helper: translated pages load /<lang>/planner-local.js which sets PLANNER_T ---- */
+function PT(s, args){
+  var t = (window.PLANNER_T && window.PLANNER_T[s]) || s;
+  if (args) for (var k in args) t = t.split('{' + k + '}').join(args[k]);
+  return t;
+}
+function plannerGuideUrl(slug){
+  return (window.PLANNER_LINKS && window.PLANNER_LINKS[slug]) || ('/' + slug + '.html');
+}
+
 /* ---- Matching engine ---- */
 function plannerBuildPlan(state){
   var concern = state.concern, travel = state.travel, priorities = state.priorities || [], budget = state.budget || 150;
+  var related = PLANNER_RELATED[concern] || [];
 
-  var pool = PLANNER_CATEGORIES.filter(function(c){ return !travel || c.context.indexOf("travel") !== -1; });
+  /* Your focus area first, then areas that pair with it, then anything that matches your priorities */
+  var pool = PLANNER_CATEGORIES.filter(function(c){ return !travel || c.context.indexOf("travel") !== -1; })
+  .map(function(c){
+    var matchedConcern = c.concern.indexOf(concern) !== -1;
+    var pairs = !matchedConcern && c.concern.some(function(k){ return related.indexOf(k) !== -1; });
+    var matchedPriorities = [];
+    priorities.forEach(function(p){ if (c.priority.indexOf(p) !== -1) matchedPriorities.push(p); });
+    var score = (matchedConcern ? 6 : (pairs ? 2.5 : 0)) + 3 * matchedPriorities.length;
+    var over = c.price[0] > budget;
+    if (over) score -= 3;
+    return { cat:c, score:score, matchedConcern:matchedConcern, pairs:pairs, matchedPriorities:matchedPriorities, over:over,
+             relevant: matchedConcern || pairs || matchedPriorities.length > 0 };
+  }).filter(function(x){ return x.relevant; })
+    .sort(function(a,b){ return (b.score - a.score) || (a.over && b.over ? a.cat.price[0] - b.cat.price[0] : 0); });
 
-  pool = pool.map(function(c){
-    var score = 0;
-    var matchedConcern = false, matchedPriorities = [];
-    if (c.concern.indexOf(concern) !== -1) { score += 3.5; matchedConcern = true; }
-    priorities.forEach(function(p){
-      if (c.priority.indexOf(p) !== -1) { score += 4; matchedPriorities.push(p); }
-    });
-    var perItemBudget = budget / Math.max(priorities.length, 1);
-    var budgetFit = "ok";
-    if (c.price[0] <= perItemBudget * 1.7) { score += 1.5; }
-    else if (c.price[0] > budget) { score -= 3; budgetFit = "tight"; }
-    return {
-      cat:c, score:score, matchedConcern:matchedConcern, matchedPriorities:matchedPriorities, budgetFit:budgetFit
-    };
-  }).filter(function(x){ return x.score > 0; })
-    .sort(function(a,b){ return b.score - a.score; });
-
-  var picks = [], used = {};
-  /* Always try to lead with the best pick from the chosen concern area */
-  for (var i=0;i<pool.length;i++){
-    if (pool[i].matchedConcern){ picks.push(pool[i]); used[pool[i].cat.slug] = true; break; }
+  var picks = [], used = {}, clusters = {}, committed = 0;
+  function free(x){ return !used[x.cat.slug] && !(x.cat.cluster && clusters[x.cat.cluster]); }
+  function take(x){
+    picks.push(x); used[x.cat.slug] = true;
+    if (x.cat.cluster) clusters[x.cat.cluster] = true;
+    if (!x.over) committed += x.cat.price[0];
   }
-  priorities.forEach(function(p){
-    for (var i=0;i<pool.length;i++){
-      var x = pool[i];
-      if (!used[x.cat.slug] && x.matchedPriorities.indexOf(p) !== -1){
-        picks.push(x); used[x.cat.slug] = true; break;
-      }
-    }
-  });
-  for (var i=0;i<pool.length && picks.length < 5;i++){
-    var x = pool[i];
-    if (!used[x.cat.slug]){ picks.push(x); used[x.cat.slug] = true; }
+  /* 1) the best pick in your focus area, even if it starts above budget (shown honestly) */
+  for (var i=0;i<pool.length;i++){ if (pool[i].matchedConcern && free(pool[i])){ take(pool[i]); break; } }
+  /* 2) fill up to 5 (focus area and pairs rank first), only while the budget covers each starting price */
+  for (var j=0;j<pool.length && picks.length < 5;j++){
+    var x = pool[j];
+    if (!free(x) || x.over) continue;
+    if (picks.length && committed + x.cat.price[0] > budget) continue;
+    /* items that only match a priority (not your focus area) are extras: only to reach 2 picks */
+    if (!x.matchedConcern && !x.pairs && picks.length >= 2) continue;
+    take(x);
   }
-  picks = picks.slice(0,5);
-
   if (picks.length === 0){
-    var fallback = PLANNER_CATEGORIES.filter(function(c){ return !travel || c.context.indexOf("travel") !== -1; }).slice(0,4);
-    picks = fallback.map(function(c){ return {cat:c, score:0, matchedConcern:false, matchedPriorities:[], budgetFit:"ok", fallback:true}; });
+    PLANNER_CATEGORIES.filter(function(c){ return c.price[0] <= budget; }).slice(0,4)
+      .forEach(function(c){ picks.push({cat:c, score:0, matchedConcern:false, pairs:false, matchedPriorities:[], over:false, fallback:true}); });
   }
 
-  var mids = picks.map(function(x){ return (x.cat.price[0]+x.cat.price[1])/2; });
-  var total = mids.reduce(function(a,b){ return a+b; }, 0) || 1;
-  picks.forEach(function(x, i){
-    x.alloc = Math.round(budget * mids[i] / total);
+  /* Routine order: focus area first, then what pairs with it, then extras */
+  picks.sort(function(a,b){
+    var ra = a.matchedConcern ? 0 : (a.pairs ? 1 : 2), rb = b.matchedConcern ? 0 : (b.pairs ? 1 : 2);
+    return (ra - rb) || (a.over - b.over) || (b.score - a.score);
   });
 
+  var inBudget = picks.filter(function(x){ return !x.over; });
+  var left = budget;
+  inBudget.forEach(function(x){ x.alloc = Math.min(x.cat.price[0], left); left -= x.alloc; });
+  var headroom = inBudget.reduce(function(a,x){ return a + (x.cat.price[1] - x.alloc); }, 0);
+  if (left > 0 && headroom > 0){
+    var share = Math.min(1, left / headroom);
+    inBudget.forEach(function(x){ x.alloc += Math.round((x.cat.price[1] - x.alloc) * share); });
+  }
+  var n = 0;
+  picks.forEach(function(x){
+    if (x.over) x.alloc = 0;
+    x.fits = !x.over && x.alloc >= x.cat.price[0];
+    x.step = x.over ? 0 : ++n;
+  });
+  picks.leftover = Math.max(0, budget - inBudget.reduce(function(a,x){ return a + x.alloc; }, 0));
   return picks;
+}
+
+/* Which 2 products to show inside a plan card: the ones whose price tier best matches the money set aside */
+function plannerPickProducts(x, n){
+  var slug = x.cat.slug;
+  var list = (window.PLANNER_PRODUCTS_LOCAL && window.PLANNER_PRODUCTS_LOCAL[slug]) ||
+             (window.PLANNER_PRODUCTS && window.PLANNER_PRODUCTS[slug]) || [];
+  var level = 0;
+  if (!x.over){
+    var span = Math.max(1, x.cat.price[1] - x.cat.price[0]);
+    var r = (x.alloc - x.cat.price[0]) / span;
+    level = r < 0.34 ? 0 : (r < 0.67 ? 1 : 2);
+  }
+  return list.map(function(p, i){ return {p:p, i:i, d:Math.abs(p.t - level)}; })
+    .sort(function(a,b){ return (a.d - b.d) || (a.i - b.i); })
+    .slice(0, n).map(function(o){ return o.p; });
 }
 
 function plannerReasonChips(x, state){
   var chips = [];
-  if (x.fallback){ chips.push("Popular pick for your routine"); return chips; }
-  if (x.matchedConcern) chips.push("Matches: " + (PLANNER_CONCERN_LABEL[state.concern] || "your focus"));
-  if (state.travel && x.cat.context.indexOf("travel") !== -1) chips.push("Travel-friendly");
-  x.matchedPriorities.forEach(function(p){ chips.push("Matches: " + PLANNER_PRIORITY_LABEL[p]); });
-  if (x.budgetFit === "ok" && chips.length < 3) chips.push("Fits your budget");
+  if (x.fallback){ chips.push(PT("Popular pick for your routine")); return chips; }
+  if (x.over) chips.push(PT("Starts at ${n} (above your budget)", {n:x.cat.price[0]}));
+  if (x.matchedConcern) chips.push(PT("Your focus: {x}", {x:PT(PLANNER_CONCERN_LABEL[state.concern])}));
+  else if (x.pairs) chips.push(PT("Pairs well with {x}", {x:PT(PLANNER_CONCERN_LABEL[state.concern])}));
+  x.matchedPriorities.forEach(function(p){ chips.push(PT("Matches: {x}", {x:PT(PLANNER_PRIORITY_LABEL[p])})); });
+  if (state.travel) chips.push(PT("Travel-friendly"));
+  if (x.fits) chips.push(PT("Fits your budget"));
   return chips.slice(0,3);
-}
-
-function plannerSavingsNote(x){
-  var lo = x.cat.price[0], hi = x.cat.price[1];
-  if (hi - lo < 40) return null;
-  return "Budget-vetted picks in this category run ~$" + lo + ", vs $" + hi + "+ for premium models — we only recommend a step up when it genuinely changes the result.";
 }
