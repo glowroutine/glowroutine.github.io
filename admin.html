@@ -145,12 +145,23 @@ function show(t){
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short = u => u.replace(location.origin,'') || '/';
 
-async function status(url){
+async function status1(url){
   try{
     let r = await fetch(url,{method:'HEAD',cache:'no-store'});
     if (r.status===405) r = await fetch(url,{cache:'no-store'});
     return r.status;
   }catch(e){ return 0; }
+}
+/* Erorile de moment (503, 429, fără răspuns) se reîncearcă de 2 ori, cu pauză, înainte să fie raportate.
+   Un 404 adevărat (pagină/poză lipsă) se raportează imediat. */
+async function status(url){
+  let c = await status1(url);
+  for (const wait of [2000, 6000]){
+    if (!(c===0 || c===429 || c>=500)) break;
+    await new Promise(r=>setTimeout(r, wait));
+    c = await status1(url);
+  }
+  return c;
 }
 
 async function runAudit(){
@@ -177,7 +188,11 @@ async function runAudit(){
   for (const p of pages){
     st.textContent = ` Verific pagina ${done+1} din ${total}...`;
     let html = '', code = 0;
-    try{ const r = await fetch(p,{cache:'no-store'}); code = r.status; html = await r.text(); }catch(e){}
+    for (const wait of [0, 2000, 6000]){
+      if (wait) await new Promise(r=>setTimeout(r, wait));
+      try{ const r = await fetch(p,{cache:'no-store'}); code = r.status; html = await r.text(); }catch(e){ code = 0; }
+      if (!(code===0 || code===429 || code>=500)) break;
+    }
     done++; prog.style.width = (done/total*60)+'%';
     if (code!==200){ problems.push({sev:'bad',page:p,what:`Pagina din sitemap nu se deschide (cod ${code||'eroare'})`,url:p}); continue; }
     const doc = new DOMParser().parseFromString(html,'text/html');
