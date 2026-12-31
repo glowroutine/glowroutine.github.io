@@ -27,6 +27,7 @@ CSS_VER = '20'
 JS_TAG = '<script src="/header.js?v=1" defer></script>'
 
 ICONS = {
+ 'perfume': '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M9.5 10V7h5v3M10.5 7V4h3v3"/><path d="M8.5 15.5h7"/><path d="M17 4.5h.01M20 3h.01M20 6h.01"/>',
  'sparkle': '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
  'hair': '<path d="M7 21c-1.5-3-2-6-1-9 1.2-3.6 4-6 7-6s5 2 5.5 5"/><path d="M11 21c-.8-2.5-.7-5 .5-7.2C12.8 11.5 15 10.5 17 11"/><path d="M15 21c0-2 .6-3.6 2-4.8"/>',
  'mirror': '<ellipse cx="12" cy="9" rx="6" ry="7"/><path d="M12 16v5M8.5 21h7"/><path d="M9.5 6.5c.8-1 1.8-1.5 3-1.5"/>',
