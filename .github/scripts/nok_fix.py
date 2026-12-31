@@ -3,8 +3,8 @@
 1. Afla ce produs (ASIN) e in spatele fiecarui link amzn.to de pe site (citeste
    doar redirect-ul scurtatorului, nu deschide Amazon) si il salveaza in
    amzn-map.json, ca /admin sa poata deschide pagina exacta a produsului.
-2. Citeste mesajele trimise din /admin pe ntfy.sh (topic privat, ultimele 12 ore),
-   verifica PIN-ul si:
+2. Citeste cererile din /admin: issue-urile GitHub cu titlul "[admin]" scrise de
+   proprietar/colaboratori (si, daca mai merge, ntfy.sh cu PIN) si:
    - "set": Albert a lipit linkul produsului corect -> linkul vechi (cautare,
      amzn.to sau produs disparut) devine
      amazon.com/dp/ASIN?tag=TAG, pe toate paginile .html (cu traduceri).
@@ -30,22 +30,36 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 opener = urllib.request.build_opener(NoRedirect)
 
 
+SHORT_HOSTS = ("amzn.to", "link.amazon", "a.co", "amzn.eu", "amzn.com")
+
+
 def resolve_short(path):
-    """amzn.to/XXXX -> ASIN (doar headerul Location al scurtatorului)."""
-    url = "https://amzn.to" + path
-    loc = ""
-    for method in ("HEAD", "GET"):
-        try:
-            r = opener.open(urllib.request.Request(url, method=method, headers={"User-Agent": "Mozilla/5.0"}), timeout=20)
-            loc = r.headers.get("Location", "")
-        except urllib.error.HTTPError as e:
-            loc = e.headers.get("Location", "")
-        except Exception as e:
-            print("Nu pot citi", url, e)
-        if loc:
-            break
-    m = ASIN_RE.search(urllib.parse.unquote(loc))
-    return m.group(1) if m else ""
+    """Link scurt Amazon -> ASIN, doar din headerele Location ale scurtatorului.
+    path = "/XXXX" pentru amzn.to (ca in amzn-map.json) sau "//link.amazon/XXXX" pentru alte scurtatoare."""
+    url = ("https:" + path) if path.startswith("//") else ("https://amzn.to" + path)
+    for _hop in range(4):
+        loc = ""
+        for method in ("HEAD", "GET"):
+            try:
+                r = opener.open(urllib.request.Request(url, method=method, headers={"User-Agent": "Mozilla/5.0"}), timeout=20)
+                loc = r.headers.get("Location", "")
+            except urllib.error.HTTPError as e:
+                loc = e.headers.get("Location", "")
+            except Exception as e:
+                print("Nu pot citi", url, e)
+            if loc:
+                break
+        if not loc:
+            return ""
+        loc = urllib.parse.urljoin(url, loc)
+        m = ASIN_RE.search(urllib.parse.unquote(loc))
+        if m:
+            return m.group(1)
+        # mai urmam redirect-ul doar daca duce tot la un scurtator, nu la Amazon
+        if (urllib.parse.urlsplit(loc).hostname or "").lower() not in SHORT_HOSTS:
+            return ""
+        url = loc
+    return ""
 
 
 files = [f for f in pathlib.Path(".").rglob("*.html")
@@ -63,6 +77,8 @@ def target_of(url):
     hostn = u.hostname or ""
     if hostn == "amzn.to":
         return ("short", u.path)
+    if hostn in SHORT_HOSTS:
+        return ("short", "//" + hostn + u.path)
     if not re.search(r"(^|\.)amazon\.[a-z.]+$", hostn):
         return None
     m = ASIN_RE.search(u.path + "/")
@@ -96,29 +112,73 @@ if new_map:
     changed.add(str(MAP))
 
 # ---------- 2. mesajele din /admin ----------
-req = urllib.request.Request(f"https://ntfy.sh/{TOPIC}/json?poll=1&since=12h",
-                             headers={"User-Agent": "nok-fix-action"})
-raw = urllib.request.urlopen(req, timeout=30).read().decode("utf-8")
+# a) ntfy.sh (vechea cale; ntfy blocheaza acum trimiterile din pagini web, dar o pastram daca revine)
+msgs = []   # (msg_dict, issue_number or None)
+try:
+    req = urllib.request.Request(f"https://ntfy.sh/{TOPIC}/json?poll=1&since=12h",
+                                 headers={"User-Agent": "nok-fix-action"})
+    for line in urllib.request.urlopen(req, timeout=30).read().decode("utf-8").splitlines():
+        try:
+            ev = json.loads(line)
+            m = json.loads(ev.get("message", ""))
+        except Exception:
+            continue
+        if not isinstance(m, dict) or m.get("site") != SITE:
+            continue
+        if hashlib.sha256(str(m.get("pin", "")).encode()).hexdigest() != PIN_SHA:
+            print("Ignor un mesaj cu PIN gresit")
+            continue
+        msgs.append((m, None))
+except Exception as e:
+    print("ntfy indisponibil:", e)
+
+# b) GitHub issues deschise din /admin („Salvează” deschide GitHub, Albert apasă Create).
+#    Acceptam DOAR issue-uri scrise de proprietarul repo-ului sau de colaboratori (contul tau).
+GH = os.environ.get("GH_TOKEN", "")
+REPO = os.environ.get("GITHUB_REPOSITORY", "")
+TRUSTED = {"OWNER", "COLLABORATOR", "MEMBER"}
+
+
+def gh_api(path, method="GET", data=None):
+    r = urllib.request.Request("https://api.github.com/repos/" + REPO + path, method=method,
+                               data=json.dumps(data).encode() if data is not None else None,
+                               headers={"Authorization": "Bearer " + GH, "Accept": "application/vnd.github+json",
+                                        "User-Agent": "nok-fix-action"})
+    return json.loads(urllib.request.urlopen(r, timeout=30).read().decode() or "null")
+
+
+if GH and REPO:
+    try:
+        for iss in gh_api("/issues?state=open&per_page=50"):
+            if "pull_request" in iss or not str(iss.get("title", "")).startswith("[admin]"):
+                continue
+            if iss.get("author_association") not in TRUSTED:
+                print("Ignor issue #%s de la un cont strain" % iss["number"])
+                continue
+            mm = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", iss.get("body") or "", re.S)
+            try:
+                m = json.loads(mm.group(1)) if mm else None
+            except Exception:
+                m = None
+            if not isinstance(m, dict):
+                gh_api(f"/issues/{iss['number']}/comments", "POST", {"body": "Nu pot citi cererea (textul a fost modificat). Apasă din nou „Salvează” în /admin."})
+                gh_api(f"/issues/{iss['number']}", "PATCH", {"state": "closed", "state_reason": "not_planned"})
+                continue
+            msgs.append((m, iss["number"]))
+    except Exception as e:
+        print("Nu pot citi issue-urile:", e)
 
 items = []
-for line in raw.splitlines():
-    try:
-        ev = json.loads(line)
-        msg = json.loads(ev.get("message", ""))
-    except Exception:
-        continue
-    if not isinstance(msg, dict) or msg.get("site") != SITE:
-        continue
-    if hashlib.sha256(str(msg.get("pin", "")).encode()).hexdigest() != PIN_SHA:
-        print("Ignor un mesaj cu PIN gresit")
-        continue
+for msg, issue_no in msgs:
     href = str(msg.get("raw") or msg.get("href") or "")
     name = str(msg.get("name", "")).strip()[:120]
     old = target_of(href)
     if not old:
+        if issue_no:
+            gh_api(f"/issues/{issue_no}/comments", "POST", {"body": "Nu găsesc produsul vechi pe site (poate a fost deja înlocuit)."})
+            gh_api(f"/issues/{issue_no}", "PATCH", {"state": "closed", "state_reason": "not_planned"})
         continue
-    action = msg.get("action", "nok")
-    if action == "set":
+    if msg.get("action", "nok") == "set":
         newasin = str(msg.get("newAsin", ""))
         if not re.fullmatch(r"[A-Z0-9]{10}", newasin):
             nl = target_of(str(msg.get("newLink", "")))
@@ -128,13 +188,17 @@ for line in raw.splitlines():
                 newasin = amap.get(nl[1]) or resolve_short(nl[1])
         if not re.fullmatch(r"[A-Z0-9]{10}", newasin):
             print("Nu gasesc produsul in linkul lipit pentru", name)
+            if issue_no:
+                gh_api(f"/issues/{issue_no}/comments", "POST", {"body": "Nu văd produsul în linkul lipit. Deschide produsul pe amazon.com, copiază linkul din bara de adrese (cel cu /dp/) și salvează din nou."})
+                gh_api(f"/issues/{issue_no}", "PATCH", {"state": "closed", "state_reason": "not_planned"})
             continue
         newurl = f"https://www.amazon.com/dp/{newasin}?tag={TAG}"
-        items.append((old, newurl, f"{name} -> {newasin}"))
+        items.append((old, newurl, f"{name} -> {newasin}", issue_no))
 
 print(f"{len(items)} mesaje valide pentru {SITE}")
 done = []
-for old, newurl, label in items:
+to_close = []
+for old, newurl, label, issue_no in items:
     new_attr = 'href="' + html.escape(newurl, quote=True) + '"'
     hit = False
     for f in files:
@@ -146,8 +210,20 @@ for old, newurl, label in items:
             hit = True
     if hit:
         done.append(label)
+    if issue_no:
+        to_close.append((issue_no, label, hit))
+
+
+def close_issues():
+    for no, label, hit in to_close:
+        try:
+            gh_api(f"/issues/{no}/comments", "POST", {"body": ("Aplicat ✓ " if hit else "Era deja pe site ✓ ") + label})
+            gh_api(f"/issues/{no}", "PATCH", {"state": "closed", "state_reason": "completed"})
+        except Exception as e:
+            print("Nu pot inchide issue", no, e)
 
 if not changed:
+    close_issues()
     print("Nimic de schimbat")
     sys.exit(0)
 
@@ -162,5 +238,6 @@ for _ in range(3):
     subprocess.run(["git", "pull", "--rebase", "-q"], check=False)
     if subprocess.run(["git", "push"]).returncode == 0:
         print("Gata:", done, sorted(changed))
+        close_issues()
         sys.exit(0)
 sys.exit(1)

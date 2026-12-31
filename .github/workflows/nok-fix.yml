@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write
 concurrency:
   group: nok-fix
   cancel-in-progress: false
@@ -29,6 +30,7 @@ jobs:
           NOK_PIN_SHA256: 7e41c34e3eeaf765e6af98aab899d2978d1aae73f48936f24b42e3465d927e25
           SITE_HOST: glowroutinebeauty.com
           SITE_TAG: glowroutine0c1-20
+          GH_TOKEN: ${{ github.token }}
         run: |
           end=$((SECONDS + 350*60))
           while [ $SECONDS -lt $end ]; do

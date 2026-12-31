@@ -101,8 +101,8 @@
 <script>
 /* ===== CONFIG per site ===== */
 const SITES = {
-  "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", repo:"CozySmallSpace/CozySmallSpace.github.io", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C", clicks:"p_r5yo11r49d"},
-  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", repo:"glowroutine/glowroutine.github.io", report:"https://datastudio.google.com/reporting/f3d946c4-8a3e-4aad-9941-997ec7d6e794/page/TlJ0C", clicks:"p_6loirms49d"}
+  "cozysmallspace.org":   {name:"CozySmallSpace", tag:"cozysmalls0e4-20", repo:"CozySmallSpace/CozySmallSpace.github.io", ghUser:"glowroutine sau CozySmallSpace", report:"https://datastudio.google.com/reporting/4842fd68-cb05-4ba1-83a0-3d1cf76586b7/page/TlJ0C", clicks:"p_r5yo11r49d"},
+  "glowroutinebeauty.com":{name:"GlowRoutine",    tag:"glowroutine0c1-20", repo:"glowroutine/glowroutine.github.io", ghUser:"glowroutine", report:"https://datastudio.google.com/reporting/f3d946c4-8a3e-4aad-9941-997ec7d6e794/page/TlJ0C", clicks:"p_6loirms49d"}
 };
 const host = location.hostname.replace(/^www\./,'');
 const CFG = SITES[host] || SITES["cozysmallspace.org"];
@@ -320,14 +320,15 @@ async function renderAmazon(amazon){
   document.getElementById('amzList').innerHTML =
     ((savedRows.length||gone.length) ? `<div style="background:#eef7ee;border:1px solid #cfe6cf;border-radius:8px;padding:10px 12px;margin-bottom:10px"><b class="ok">Linkuri salvate de tine</b><table>`+
       savedRows.map(([k,v])=>{ const s=sent[k], ap=matchHist(k,s,hist);
-        return `<tr><td>${esc(s.name||v.name||v.text)}${newLink(s)}</td><td>${ap?`<span class="ok"><b>Aplicat ✓</b> ${fmt(ap.t)}</span> <span class="hint">(apasă din nou „Rulează auditul” ca să dispară de aici)</span>`:`<span class="ok"><b>Salvat ✓</b> ${fmt(s.t)}</span><br><span class="hint">se pune pe site în 1–2 minute</span>`}</td></tr>`; }).join('')+
+        return `<tr><td>${esc(s.name||v.name||v.text)}${newLink(s)}</td><td>${ap?`<span class="ok"><b>Aplicat ✓</b> ${fmt(ap.t)}</span> <span class="hint">(apasă din nou „Rulează auditul” ca să dispară de aici)</span>`:`<span class="ok"><b>Trimis ✓</b> ${fmt(s.t)}</span><br><span class="hint">Dacă ai apăsat „Create” pe GitHub, robotul îl pune pe site în 1–2 minute. Dacă nu, apasă „Retrimite”.</span> <button data-k="${esc(k)}" onclick="resend(this)">Retrimite</button>`}</td></tr>`; }).join('')+
       gone.map(([k,s])=>{ const ap=matchHist(k,s,hist); const s2 = ap && !s.asin ? Object.assign({},s,{asin:ap.asin}) : s; return `<tr><td>${esc(s.name||(ap&&ap.name)||k)}${newLink(s2)}</td><td><span class="ok"><b>Aplicat ✓</b> ${ap?fmt(ap.t):''}</span> <span class="hint">e acum pe toate paginile</span></td></tr>`; }).join('')+
       `</table></div>` : '')+
     `<p class="${fix?'bad':'ok'}"><b>${fix} produse de înlocuit</b>: duc la o listă de produse (link de căutare) sau le-ai dat NOK. </p><ol class="hint" style="margin:4px 0 10px">
 <li>Apasă pe numele produsului: se deschide amazon.com cu căutarea.</li>
 <li>Alege rezultatul care are <b>aceeași marcă și același model</b> ca numele din listă și multe recenzii (stele). <b>Sari peste cele cu „Sponsored”.</b> Dacă nu e exact modelul, ia-l pe cel mai apropiat de la aceeași marcă.</li>
-<li>Deschide-l, copiază linkul din bara de adrese (sau „Get Link” din SiteStripe), lipește-l în căsuță și apasă „Salvează”.</li>
-<li>Rândul rămâne sus, cu verde „Salvat ✓”, iar după ce robotul îl pune pe site (în 1–2 minute) scrie „Aplicat ✓”. Toate apar și în „Istoric înlocuiri” mai jos.</li></ol>`+
+<li>Deschide-l, copiază linkul din bara de adrese (cel cu /dp/; merge și linkul scurt de la „Get Link”), lipește-l în căsuță și apasă „Salvează”.</li>
+<li>Se deschide GitHub într-un tab nou, cu totul completat. Apasă butonul verde <b>„Create”</b>. Dacă îți cere să te loghezi, intră cu contul <b>${esc(CFG.ghUser)}</b>.</li>
+<li>Rândul rămâne sus, cu verde „Trimis ✓”, iar după ce robotul îl pune pe site (în 1–2 minute) scrie „Aplicat ✓”. Toate apar și în „Istoric înlocuiri” mai jos.</li></ol>`+
     `<p class="${due?'warn':'ok'}"><b>${due} produse de verificat</b> (neverificate sau verificate acum peste 30 de zile): deschide-l, apoi „OK” dacă există și e în stoc, sau „NOK” dacă nu.</p>`+
     `<details ${fix||due?'open':''}><summary>Arată lista</summary><table><tr><th>Produs</th><th>Pagini</th><th>Stare</th><th></th></tr>`+
     rows.filter(([k])=>!sent[k]).map(([k,v])=>{ const t=saved[k];
@@ -362,20 +363,27 @@ function markNok(btn){
   renderAmazon(window._amz);
 }
 function asinOf(t){ const m = t.match(/\/(?:dp|gp\/product|gp\/aw\/d|ASIN)\/([A-Z0-9]{10})(?:[\/?&#]|$)/) || t.trim().match(/^([A-Z0-9]{10})$/); return m?m[1]:''; }
-async function saveLink(btn){
+const SHORT_RE = /^https?:\/\/(amzn\.to|link\.amazon|a\.co|amzn\.eu|amzn\.com)\/[A-Za-z0-9\/._-]+/i;
+function openIssue(v, asin, txt){
+  const req = {action:'set', site:host, raw:v.raw, href:v.orig, name:v.name, newAsin:asin, newLink:txt.slice(0,600)};
+  const title = '[admin] Înlocuiește: ' + (v.name||'').replace(/^Caută:\s*/,'').slice(0,80);
+  const body = 'Cerere trimisă din pagina /admin. Apasă butonul verde „Create” mai jos și robotul pune linkul pe site în 1–2 minute. Nu schimba textul de mai jos.\n\n```json\n' + JSON.stringify(req) + '\n```';
+  const url = `https://github.com/${CFG.repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  const w = window.open(url, '_blank', 'noopener');
+  if (!w) location.href = url;
+}
+function saveLink(btn){
   const k = btn.dataset.k, v = window._amz.get(k); if(!v) return;
   const inp = btn.parentNode.querySelector('input'); const txt = (inp.value||'').trim();
-  const asin = asinOf(txt), isShort = /^https?:\/\/amzn\.to\/[A-Za-z0-9]+/.test(txt);
+  const asin = asinOf(txt), isShort = SHORT_RE.test(txt);
   if (!asin && !isShort){ alert('Nu văd produsul în linkul ăsta. Deschide produsul pe amazon.com și copiază linkul din bara de adrese (cel care conține /dp/).'); return; }
-  let pin = localStorage.getItem('nokPin');
-  if(!pin){ pin = (prompt('PIN (o singură dată pe acest browser):')||'').trim(); if(!pin) return; localStorage.setItem('nokPin',pin); }
-  btn.disabled = true; btn.textContent = '...';
-  try{
-    const r = await fetch('https://ntfy.sh/cozyglow-nok-9dbd83fc4789e45a',{method:'POST',body:JSON.stringify({action:'set',site:host,pin:pin,raw:v.raw,href:v.orig,name:v.name,newAsin:asin,newLink:txt,pages:[...v.pages].map(short)})});
-    if(!r.ok) throw new Error(r.status);
-    const KEY='amzSet_'+host; const s=getSent(); s[k]={t:Date.now(), asin:asin, link:txt, name:v.name}; localStorage.setItem(KEY,JSON.stringify(s));
-    renderAmazon(window._amz);
-  }catch(e){ btn.disabled=false; btn.textContent='Salvează'; alert('Nu s-a putut trimite. Încearcă din nou.'); }
+  const KEY='amzSet_'+host; const s=getSent(); s[k]={t:Date.now(), asin:asin, link:txt, name:v.name}; localStorage.setItem(KEY,JSON.stringify(s));
+  openIssue(v, asin, txt);
+  renderAmazon(window._amz);
+}
+function resend(btn){
+  const k = btn.dataset.k, v = window._amz.get(k), s = getSent()[k]; if(!v||!s) return;
+  openIssue(v, s.asin||'', s.link||'');
 }
 function markOk(btn){ const KEY='amzChecked_'+host; const s=JSON.parse(localStorage.getItem(KEY)||'{}'); s[btn.dataset.k]=Date.now(); localStorage.setItem(KEY,JSON.stringify(s)); btn.textContent='✓'; btn.disabled=true; }
 
