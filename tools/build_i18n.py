@@ -9,7 +9,7 @@ Every page listed in "slugs" (plus the homepage) is rebuilt. English text that h
 is kept in English and listed as MISSING so it can be added to the json.
 Also: hreflang on English + translated pages, sitemap entries, Open Graph locale, FAQ/Article/Breadcrumb schema.
 """
-import glob, html, json, os, re, sys
+import glob, html, json, os, re, sys, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sister_card
 import gift_hub
@@ -111,6 +111,8 @@ def build_page(L, p):
     head = re.sub(r'<meta property="og:locale" content="[^"]*">', f'<meta property="og:locale" content="{cfg["locale"]}">', head)
     head = re.sub(r'href="(style\.css|header\.js|interactive\.js)', r'href="/\1', head)
     # structured data: rebuild from the translated page
+    pub = re.search(r'"datePublished":\s*"([^"]+)"', head)
+    pub = max('2026-12-06', pub.group(1)) if pub else '2026-12-06'
     head = re.sub(r'<script type="application/ld\+json"[^>]*>.*?</script>\s*', '', head, flags=re.S)
     a, b = body_region(body)
     banner = re.search(r'<div class="disclosure-banner">.*?</div>', body, re.S)
@@ -136,7 +138,7 @@ def build_page(L, p):
                 {"@type": "Question", "name": html.unescape(re.sub('<[^>]+>', '', q)),
                  "acceptedAnswer": {"@type": "Answer", "text": html.unescape(re.sub('<[^>]+>', '', ans))}} for q, ans in qs]}))
         if p != 'routine-matcher': extra.append(ld({"@context": "https://schema.org", "@type": "Article", "headline": h1, "description": desc, "image": [img],
-                         "datePublished": "2026-12-06", "dateModified": "2026-12-06", "inLanguage": L,
+                         "datePublished": pub, "dateModified": pub, "inLanguage": L,
                          "author": {"@type": "Organization", "name": "GlowRoutine", "url": f"{SITE}/about.html"},
                          "publisher": {"@type": "Organization", "name": "GlowRoutine", "url": f"{SITE}/"}, "mainEntityOfPage": url_l(L, p)}))
     head = head.rstrip() + '\n' + '\n'.join(extra) + '\n'
@@ -150,6 +152,8 @@ def patch_english(p):
     s = re.sub(r'(<link rel="canonical" href="[^"]*">)', lambda m: m.group(1) + '\n' + hreflang_block(p), s, count=1)
     open(f, 'w', encoding='utf-8').write(s)
 
+TODAY = datetime.date.today().isoformat()
+
 def main():
     for L in LANGS:
         for p in pages_of(L):
@@ -162,7 +166,7 @@ def main():
         for p in pages_of(L):
             u = url_l(L, p)
             if f'<loc>{u}</loc>' not in sm:
-                add += f'  <url>\n    <loc>{u}</loc>\n    <lastmod>2026-12-06</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n'
+                add += f'  <url>\n    <loc>{u}</loc>\n    <lastmod>{TODAY}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>\n'
     open('sitemap.xml', 'w', encoding='utf-8').write(sm.replace('</urlset>', add + '</urlset>'))
     print('built', {L: len(pages_of(L)) for L in LANGS})
     for L, m in MISSING.items():
