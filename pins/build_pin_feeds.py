@@ -33,6 +33,8 @@ for _p in NEW:
 SEASONAL_PAGES = {  # page slug -> first day it may be released
     "gifts-for-renters-small-apartments": "2026-12-07", "beauty-self-care-gifts-for-her": "2026-12-07",
     "housewarming-gifts-small-apartments": "2026-12-07", "birthday-gifts-for-her-beauty": "2026-12-07",
+    # perfume, pro makeup and pro hair categories: 19 pins, one per day before Valentine's
+    "best-perfumes-for-women": "2027-01-01", "luxury-designer-perfumes": "2027-01-01", "perfume-gift-sets": "2027-01-01", "arabian-perfumes-for-women": "2027-01-01", "professional-makeup-products": "2027-01-01", "professional-makeup-brushes-train-cases": "2027-01-01", "professional-hair-styling-products": "2027-01-01", "hair-repair-bond-treatments": "2027-01-01",
     "valentines-day-gifts-cozy-home": "2027-01-20", "valentines-day-beauty-gifts-for-her": "2027-01-20",
 }
 def _page(p): return p["link"].rsplit("/", 1)[-1].split(".html")[0]

@@ -134,6 +134,27 @@
  },
  "groups": [
   {
+   "id": "perfume",
+   "label": {
+    "en": "Perfume",
+    "de": "Parfum",
+    "fr": "Parfum",
+    "es": "Perfume",
+    "it": "Profumi",
+    "nl": "Parfum",
+    "pl": "Perfumy",
+    "sv": "Parfym"
+   },
+   "icon": "perfume",
+   "items": [
+    "best-perfumes-for-women",
+    "luxury-designer-perfumes",
+    "perfume-gift-sets",
+    "arabian-perfumes-for-women",
+    "designer-perfume-organizers-atomizer-sets"
+   ]
+  },
+  {
    "id": "skin",
    "label": {
     "en": "Skincare Tech",
@@ -168,6 +189,8 @@
    },
    "icon": "hair",
    "items": [
+    "professional-hair-styling-products",
+    "hair-repair-bond-treatments",
     "silk-pillowcases-hair-care-essentials",
     "high-end-hair-styling-tools",
     "compact-hair-straighteners-travel-stylers",
@@ -189,6 +212,8 @@
    },
    "icon": "mirror",
    "items": [
+    "professional-makeup-products",
+    "professional-makeup-brushes-train-cases",
     "lighted-makeup-mirrors",
     "makeup-jewelry-travel-organizers",
     "fine-jewelry-care-display-boxes",
@@ -231,7 +256,6 @@
    "items": [
     "luxury-bath-aromatherapy-rituals",
     "recovery-wellness-tech-for-women",
-    "designer-perfume-organizers-atomizer-sets",
     "at-home-self-care-ritual-guide"
    ]
   },
@@ -554,6 +578,86 @@
    "nl": "Valentijnscadeaus beauty",
    "pl": "Prezenty beauty na walentynki",
    "sv": "Alla hjärtans dag-presenter"
+  },
+  "best-perfumes-for-women": {
+   "en": "Perfumes for women",
+   "de": "Damenparfums",
+   "fr": "Parfums pour femme",
+   "es": "Perfumes para mujer",
+   "it": "Profumi da donna",
+   "nl": "Damesparfums",
+   "pl": "Perfumy damskie",
+   "sv": "Damparfymer"
+  },
+  "luxury-designer-perfumes": {
+   "en": "Luxury & designer perfumes",
+   "de": "Luxus- & Designerparfums",
+   "fr": "Parfums de luxe et de créateurs",
+   "es": "Perfumes de lujo y de diseñador",
+   "it": "Profumi di lusso e firmati",
+   "nl": "Luxe & designerparfums",
+   "pl": "Perfumy luksusowe i markowe",
+   "sv": "Lyx- & designparfymer"
+  },
+  "perfume-gift-sets": {
+   "en": "Perfume gift sets",
+   "de": "Parfum-Geschenksets",
+   "fr": "Coffrets parfum",
+   "es": "Sets de regalo de perfume",
+   "it": "Cofanetti profumo",
+   "nl": "Parfum cadeausets",
+   "pl": "Zestawy prezentowe perfum",
+   "sv": "Presentset med parfym"
+  },
+  "arabian-perfumes-for-women": {
+   "en": "Arabian perfumes",
+   "de": "Arabische Parfums",
+   "fr": "Parfums arabes",
+   "es": "Perfumes árabes",
+   "it": "Profumi arabi",
+   "nl": "Arabische parfums",
+   "pl": "Perfumy arabskie",
+   "sv": "Arabiska parfymer"
+  },
+  "professional-makeup-products": {
+   "en": "Professional makeup",
+   "de": "Profi-Make-up",
+   "fr": "Maquillage professionnel",
+   "es": "Maquillaje profesional",
+   "it": "Trucco professionale",
+   "nl": "Professionele make-up",
+   "pl": "Profesjonalny makijaż",
+   "sv": "Professionell makeup"
+  },
+  "professional-makeup-brushes-train-cases": {
+   "en": "Makeup brushes & train cases",
+   "de": "Make-up-Pinsel & Kosmetikkoffer",
+   "fr": "Pinceaux et valises de maquillage",
+   "es": "Brochas y maletines de maquillaje",
+   "it": "Pennelli e valigie trucco",
+   "nl": "Make-upkwasten & koffers",
+   "pl": "Pędzle i kufry do makijażu",
+   "sv": "Sminkborstar & sminkväskor"
+  },
+  "professional-hair-styling-products": {
+   "en": "Pro styling products",
+   "de": "Profi-Stylingprodukte",
+   "fr": "Produits coiffants pro",
+   "es": "Productos de peinado profesionales",
+   "it": "Prodotti styling professionali",
+   "nl": "Professionele stylingproducten",
+   "pl": "Profesjonalne kosmetyki do stylizacji",
+   "sv": "Professionella stylingprodukter"
+  },
+  "hair-repair-bond-treatments": {
+   "en": "Hair repair treatments",
+   "de": "Haarreparatur-Kuren",
+   "fr": "Soins réparateurs cheveux",
+   "es": "Tratamientos reparadores",
+   "it": "Trattamenti riparatori",
+   "nl": "Haarherstellende behandelingen",
+   "pl": "Kuracje naprawcze do włosów",
+   "sv": "Reparerande hårbehandlingar"
   }
  }
 }
