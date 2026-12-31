@@ -32,6 +32,7 @@ jobs:
           SITE_TAG: glowroutine0c1-20
           GH_TOKEN: ${{ github.token }}
         run: |
+          pip install -q cryptography || true
           end=$((SECONDS + 350*60))
           while [ $SECONDS -lt $end ]; do
             git pull -q --rebase || true

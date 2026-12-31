@@ -3,7 +3,9 @@
 1. Afla ce produs (ASIN) e in spatele fiecarui link amzn.to de pe site (citeste
    doar redirect-ul scurtatorului, nu deschide Amazon) si il salveaza in
    amzn-map.json, ca /admin sa poata deschide pagina exacta a produsului.
-2. Citeste cererile din /admin: issue-urile GitHub cu titlul "[admin]" scrise de
+2. Citeste cererile din /admin: formularul Google "admin-relay" (cereri semnate
+   cu cheia facuta din PIN-ul lui Albert; aici e doar cheia publica, deci nimeni
+   altcineva nu poate trimite), issue-urile GitHub "[admin]" scrise de
    proprietar/colaboratori (si, daca mai merge, ntfy.sh cu PIN) si:
    - "set": Albert a lipit linkul produsului corect -> linkul vechi (cautare,
      amzn.to sau produs disparut) devine
@@ -12,7 +14,7 @@ NOK nu mai pune o cautare: o lista de produse = link stricat. NOK doar marcheaza
 produsul in /admin, iar Albert lipeste acolo linkul produsului corect.
 Repetarea e sigura: un link deja inlocuit nu mai e gasit.
 """
-import hashlib, html, json, os, pathlib, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import base64, csv, hashlib, html, io, time, json, os, pathlib, re, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 TOPIC = os.environ["NOK_TOPIC"]
 PIN_SHA = os.environ["NOK_PIN_SHA256"]
@@ -132,7 +134,35 @@ try:
 except Exception as e:
     print("ntfy indisponibil:", e)
 
-# b) GitHub issues deschise din /admin („Salvează” deschide GitHub, Albert apasă Create).
+# b) Formularul Google (calea principala, un singur click in /admin).
+#    Fiecare cerere e semnata Ed25519 cu o cheie facuta din PIN in browser; aici e doar
+#    cheia PUBLICA, deci cine nu stie PIN-ul nu poate face o cerere valida.
+RELAY_CSV = "https://docs.google.com/spreadsheets/d/1yGvBRg8Mx0IssRMgL_2IeiPDJkaXxlL4a7b0jkX5Gbg/gviz/tq?tqx=out:csv&gid=837476861"
+ADMIN_PUB = "14bc1c1e2f8b873a203df706442c36cbd08f81d19372337a9f50a3f764159153"
+try:
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    pubkey = Ed25519PublicKey.from_public_bytes(bytes.fromhex(ADMIN_PUB))
+    req = urllib.request.Request(RELAY_CSV, headers={"User-Agent": "nok-fix-action"})
+    rows = list(csv.reader(io.StringIO(urllib.request.urlopen(req, timeout=30).read().decode("utf-8"))))
+    nrel = 0
+    for row in rows[1:]:
+        try:
+            env = json.loads(row[1])
+            pubkey.verify(base64.b64decode(env["s"]), env["p"].encode("utf-8"))
+            m = json.loads(env["p"])
+        except Exception:
+            continue   # nesemnat / semnatura gresita / alt format -> ignorat
+        if not isinstance(m, dict) or m.get("site") != SITE:
+            continue
+        if time.time() * 1000 - float(m.get("ts", 0)) > 3 * 86400 * 1000:
+            continue   # mai vechi de 3 zile
+        msgs.append((m, None))
+        nrel += 1
+    print(f"formular: {nrel} cereri semnate pentru {SITE}")
+except Exception as e:
+    print("formularul indisponibil:", e)
+
+# c) GitHub issues deschise din /admin („Salvează” deschide GitHub, Albert apasă Create).
 #    Acceptam DOAR issue-uri scrise de proprietarul repo-ului sau de colaboratori (contul tau).
 GH = os.environ.get("GH_TOKEN", "")
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
