@@ -40,4 +40,11 @@ jobs:
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run nok-fix.yml --ref main -R ${{ github.repository }}
+        # GitHub da uneori eroare 500 la repornire: reincercam de 5 ori; daca tot nu merge,
+        # nu marcam rularea ca esuata (programarea cron il porneste oricum din nou).
+        run: |
+          for i in 1 2 3 4 5; do
+            gh workflow run nok-fix.yml --ref main -R ${{ github.repository }} && exit 0
+            echo "repornirea a esuat (incercarea $i), reincerc peste 30 s"; sleep 30
+          done
+          echo "::warning::Nu am putut reporni robotul; il porneste programarea cron."
